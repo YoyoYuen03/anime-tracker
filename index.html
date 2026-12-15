@@ -1,0 +1,5163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="日系極簡風格追番紀錄應用程式，支援 Yuc's Anime List 搜尋、AniList 最新集數自動同步、季度總覽、跨裝置雲端同步與 IG 分享圖生成。" />
+  <meta name="theme-color" content="#F6F4EF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="追番紀錄" />
+  <title>追番紀錄｜アニメ記録帳</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C53D3D'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFDF9' font-family='serif' font-weight='700' font-size='34'%3E%E7%95%AA%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Japanese Washi & Indigo Palette */
+      --bg-canvas: #F6F4EF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE5;
+      --bg-hover: #FAF9F6;
+      --border-hairline: #E5E1D8;
+      --border-strong: #D4CFC3;
+
+      --ink-primary: #1F2321;
+      --ink-secondary: #5C625E;
+      --ink-muted: #8A8F8B;
+
+      /* Accent Colors */
+      --indigo: #2B547E;
+      --indigo-hover: #214366;
+      --indigo-soft: #EBF1F7;
+
+      --matcha: #2E7D5B;
+      --matcha-hover: #246548;
+      --matcha-soft: #E7F4EE;
+
+      --sora: #2563EB;
+      --sora-soft: #EAF1FE;
+
+      --persimmon: #D96B27;
+      --persimmon-soft: #FDF0E6;
+
+      --akane: #C53D3D;
+      --akane-soft: #FCECEC;
+
+      --gold: #A16207;
+      --gold-bg: #FEF9E7;
+      --gold-border: #F2D675;
+
+      --fuji: #6D4C9A;
+      --fuji-soft: #F3EEFA;
+
+      /* Typography */
+      --font-sans: 'Noto Sans TC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', 'Microsoft JhengHei', sans-serif;
+      --font-serif: 'Shippori Mincho', 'Noto Serif TC', 'Yu Mincho', Georgia, serif;
+
+      /* Geometry & Elevation */
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 999px;
+
+      --shadow-xs: 0 1px 2px rgba(31, 35, 33, 0.04);
+      --shadow-sm: 0 2px 8px rgba(31, 35, 33, 0.05), 0 1px 2px rgba(31, 35, 33, 0.03);
+      --shadow-md: 0 8px 24px rgba(31, 35, 33, 0.08), 0 2px 6px rgba(31, 35, 33, 0.04);
+      --shadow-lg: 0 20px 48px rgba(24, 28, 26, 0.16), 0 4px 12px rgba(24, 28, 26, 0.06);
+
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      line-height: 1.55;
+      min-height: 100vh;
+      /* Subtle warm paper grain feel via radial wash */
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(235, 229, 217, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 90% 10%, rgba(226, 234, 240, 0.35) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ========================================
+       Top Header & Navigation
+    ======================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 14px 24px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      flex-shrink: 0;
+    }
+
+    .brand-seal {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--akane);
+      color: #FFFDF9;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), var(--shadow-xs);
+      user-select: none;
+    }
+
+    .brand-text h1 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      color: var(--ink-primary);
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Right Controls */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex: 1;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 0 1 250px;
+      min-width: 180px;
+    }
+
+    .search-box svg.search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 30px 0 34px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .search-clear.visible {
+      display: flex;
+    }
+
+    .search-clear:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: background-color var(--transition), border-color var(--transition), transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-sync {
+      background: var(--matcha);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-sync:hover:not(:disabled) {
+      background: var(--matcha-hover);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary {
+      background: var(--sora);
+      color: #FFFFFF;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1D4ED8;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .btn-danger {
+      background: var(--akane);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #A93232;
+    }
+
+    .backup-group {
+      display: inline-flex;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+    }
+
+    .backup-group .btn {
+      border: none;
+      border-radius: 0;
+      height: 34px;
+      padding: 0 11px;
+      color: var(--ink-secondary);
+      background: transparent;
+    }
+
+    .backup-group .btn + .btn {
+      border-left: 1px solid var(--border-hairline);
+    }
+
+    .backup-group .btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    /* Tabs Row */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 14px 11px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color var(--transition);
+    }
+
+    .tab-btn::after {
+      content: '';
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--indigo);
+      transform: scaleX(0);
+      transition: transform var(--transition);
+    }
+
+    .tab-btn:hover {
+      color: var(--ink-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .tab-btn.active::after {
+      transform: scaleX(1);
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--indigo-soft);
+      color: var(--indigo);
+    }
+
+    .header-meta {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding-bottom: 10px;
+      white-space: nowrap;
+    }
+
+    /* Spin animation for sync icon */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .is-spinning {
+      animation: spin 0.85s linear infinite;
+    }
+
+    /* ========================================
+       Main Content Area
+    ======================================== */
+    .app-main {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .section-summary {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-select {
+      height: 32px;
+      padding: 0 28px 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-surface);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--indigo);
+    }
+
+    /* ========================================
+       Gallery Grid (Desktop 5 cols, Mobile 1~2 cols)
+    ======================================== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 1240px) {
+      .gallery-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 960px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .header-inner {
+        padding: 12px 14px 0;
+      }
+      .app-main {
+        padding: 18px 14px 56px;
+      }
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .search-box {
+        flex: 1 1 100%;
+        order: 10;
+      }
+      .header-meta {
+        display: none;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* ========================================
+       Anime Card
+    ======================================== */
+    .anime-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-xs);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+    }
+
+    .anime-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .card-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .card-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .anime-card:hover .card-cover {
+      transform: scale(1.03);
+    }
+
+    .card-cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      background: linear-gradient(155deg, #EAE6DD 0%, #DFD9CC 100%);
+      color: var(--ink-secondary);
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      gap: 8px;
+    }
+
+    .card-season-chip {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(25, 29, 27, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #FAF9F6;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .card-body {
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--ink-primary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.6em;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .card-season-text {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Catchup Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 600;
+      line-height: 1.45;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-caught-up {
+      background: var(--matcha-soft);
+      color: var(--matcha);
+    }
+
+    .badge-behind-few {
+      background: var(--sora-soft);
+      color: var(--sora);
+    }
+
+    .badge-behind-many {
+      background: var(--persimmon-soft);
+      color: var(--persimmon);
+    }
+
+    .badge-upcoming {
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+    }
+
+    /* Status Pill (for Overview Table) */
+    .status-pill-watching {
+      background: var(--sora-soft);
+      color: var(--sora);
+    }
+
+    .status-pill-completed {
+      background: var(--matcha-soft);
+      color: var(--matcha);
+    }
+
+    .status-pill-plan {
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    /* Rating Tags */
+    .rating-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: 1px solid transparent;
+    }
+
+    .rating-神作 {
+      background: #FDE8EE;
+      color: #C81E4A;
+      border-color: #F4A5B8;
+    }
+
+    .rating-好睇 {
+      background: var(--matcha-soft);
+      color: var(--matcha);
+      border-color: #B9DEC9;
+    }
+
+    .rating-一般 {
+      background: #F1F2F0;
+      color: #525954;
+      border-color: #D8DCD8;
+    }
+
+    .rating-SHIT {
+      background: #F5EDD6;
+      color: #8A6914;
+      border-color: #D9BF77;
+    }
+
+    .rating-另類享受 {
+      background: var(--fuji-soft);
+      color: var(--fuji);
+      border-color: #D6C4EC;
+    }
+
+    /* Weekly Airing Day Badge (Watching Tab) */
+    .airing-day-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .airing-day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      border: 1px solid #D3DFEC;
+    }
+
+    .airing-day-badge.is-today {
+      background: #FDE8EE;
+      color: #C81E4A;
+      border-color: #F4A5B8;
+    }
+
+    .airing-day-badge.is-unset {
+      background: transparent;
+      color: var(--ink-muted);
+      border: 1px dashed var(--border-strong);
+      font-weight: 500;
+    }
+
+    .airing-today-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #E11D48;
+      flex-shrink: 0;
+    }
+
+    /* Watching Tab Weekday Filter Bar */
+    .weekday-filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .weekday-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: all var(--transition);
+    }
+
+    .weekday-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background: var(--bg-hover);
+    }
+
+    .weekday-pill.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .weekday-pill.is-today-pill {
+      border-color: #F4A5B8;
+      color: #C81E4A;
+      background: #FFF5F7;
+    }
+
+    .weekday-pill.is-today-pill.active {
+      background: #C81E4A;
+      border-color: #C81E4A;
+      color: #FFFFFF;
+    }
+
+    .weekday-pill-count {
+      font-size: 0.7rem;
+      opacity: 0.82;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Progress Block */
+    .progress-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .progress-count {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .progress-latest {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: var(--bg-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--indigo);
+      transition: width 280ms ease;
+    }
+
+    .progress-fill.is-done {
+      background: var(--matcha);
+    }
+
+    .card-date {
+      font-size: 0.71rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Completed Card Extra Block */
+    .completed-extra {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .completed-rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-note {
+      font-size: 0.76rem;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+      background: var(--bg-hover);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .card-note.empty {
+      color: var(--ink-muted);
+      font-style: italic;
+    }
+
+    .btn-share-card {
+      width: 100%;
+      height: 30px;
+      margin-top: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.76rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .btn-share-card:hover {
+      background: var(--indigo);
+      color: #FFFFFF;
+    }
+
+    .btn-share-card svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Card Footer Interactions */
+    .card-footer {
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border-hairline);
+      background: #FCFBF9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .btn-plus-one {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo);
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      transition: background var(--transition), transform 120ms ease;
+    }
+
+    .btn-plus-one:hover:not(:disabled) {
+      background: var(--indigo-hover);
+    }
+
+    .btn-plus-one:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .btn-plus-one:disabled {
+      background: var(--border-strong);
+      color: #FFFFFF;
+      cursor: not-allowed;
+    }
+
+    .quick-complete {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .quick-complete input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--matcha);
+      cursor: pointer;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .icon-btn.danger:hover {
+      background: var(--akane-soft);
+      color: var(--akane);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ========================================
+       Overview Table View (Grouped by Season)
+    ======================================== */
+    .overview-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .season-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .season-group-header {
+      width: 100%;
+      padding: 13px 18px;
+      background: #FAF9F5;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background var(--transition);
+    }
+
+    .season-group.collapsed .season-group-header {
+      border-bottom-color: transparent;
+    }
+
+    .season-group-header:hover {
+      background: var(--bg-subtle);
+    }
+
+    .season-group-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-primary);
+    }
+
+    .chevron-icon {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      transition: transform 200ms ease;
+    }
+
+    .season-group.collapsed .chevron-icon {
+      transform: rotate(-90deg);
+    }
+
+    .season-group-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+    }
+
+    .season-group-body {
+      overflow-x: auto;
+    }
+
+    .season-group-body.gallery-group-body {
+      padding: 16px;
+      background: #FCFBF8;
+      overflow-x: visible;
+    }
+
+    @media (max-width: 680px) {
+      .season-group-body.gallery-group-body {
+        padding: 12px;
+      }
+    }
+
+    .season-group.collapsed .season-group-body {
+      display: none;
+    }
+
+    .overview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .overview-table th {
+      text-align: left;
+      padding: 10px 16px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+      background: #FCFBF9;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    .overview-table td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #F0EDE6;
+      vertical-align: middle;
+    }
+
+    .overview-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .overview-table tbody tr:hover {
+      background: #FAF9F6;
+    }
+
+    .table-thumb {
+      width: 42px;
+      height: 52px;
+      border-radius: 5px;
+      object-fit: cover;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .table-title-main {
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .table-title-sub {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .table-progress-cell {
+      min-width: 140px;
+    }
+
+    .table-progress-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    /* ========================================
+       Empty State
+    ======================================== */
+    .empty-state {
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 56px 24px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .empty-state-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h3 {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-bottom: 18px;
+    }
+
+    /* ========================================
+       Modals
+    ======================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(24, 28, 26, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 150ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 640px;
+      max-height: calc(100vh - 36px);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalSlide 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-dialog.modal-share {
+      max-width: 780px;
+    }
+
+    @keyframes modalSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FCFBF9;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      font-size: 18px;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-hairline);
+      background: #FCFBF9;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Yuc's Anime List Search Panel inside Modal */
+    .yuc-search-panel {
+      background: #F6F8FB;
+      border: 1px solid #D7E2EE;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .yuc-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .yuc-panel-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .yuc-scope-btn {
+      font-size: 0.74rem;
+      color: var(--indigo);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      border: 1px solid #CFDCEB;
+      transition: background var(--transition);
+    }
+
+    .yuc-scope-btn:hover {
+      background: var(--indigo-soft);
+    }
+
+    .yuc-search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .yuc-search-row input {
+      flex: 1;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #C9D7E6;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      font-size: 0.88rem;
+    }
+
+    .yuc-search-row input:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.12);
+    }
+
+    .yuc-status {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      min-height: 18px;
+    }
+
+    .yuc-results {
+      display: none;
+      max-height: 230px;
+      overflow-y: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+    }
+
+    .yuc-results.visible {
+      display: block;
+    }
+
+    .yuc-result-item {
+      width: 100%;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border-bottom: 1px solid #F1EFE9;
+      transition: background var(--transition);
+    }
+
+    .yuc-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .yuc-result-item:hover {
+      background: var(--indigo-soft);
+    }
+
+    .yuc-result-thumb {
+      width: 38px;
+      height: 48px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .yuc-result-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .yuc-result-cn {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yuc-result-jp {
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yuc-result-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      font-size: 0.71rem;
+    }
+
+    .source-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.68rem;
+    }
+
+    .source-tag-yuc {
+      background: #EAF1FE;
+      color: #2563EB;
+    }
+
+    .source-tag-anilist {
+      background: #E7F4EE;
+      color: #2E7D5B;
+    }
+
+    /* Form Grid */
+    .form-layout {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 540px) {
+      .form-layout {
+        grid-template-columns: 1fr;
+      }
+      .form-cover-preview {
+        max-width: 130px;
+        margin: 0 auto;
+      }
+    }
+
+    .form-cover-preview {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      text-align: center;
+    }
+
+    .form-cover-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 0.87rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 70px;
+      line-height: 1.5;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      outline: none;
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.11);
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .form-episodes-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    /* Share Modal Layout */
+    .share-layout {
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 680px) {
+      .share-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .share-preview-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 320px;
+    }
+
+    .share-preview-box canvas {
+      max-width: 100%;
+      max-height: 460px;
+      height: auto;
+      width: auto;
+      border-radius: 6px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .share-options {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-group-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: all var(--transition);
+    }
+
+    .seg-btn.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo);
+      color: var(--indigo);
+      font-weight: 600;
+    }
+
+    .share-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--ink-primary);
+      cursor: pointer;
+    }
+
+    .share-toggle input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--indigo);
+    }
+
+    .share-actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .share-actions-stack .btn {
+      width: 100%;
+    }
+
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast {
+      pointer-events: auto;
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      background: #1F2421;
+      color: #FAF9F6;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastIn 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.success {
+      background: #215740;
+    }
+
+    .toast.error {
+      background: #9B2C2C;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cloud Sync Button & Modal */
+    .btn-cloud {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-cloud:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .btn-cloud.is-connected {
+      border-color: #B9DEC9;
+      background: #F4FBF7;
+      color: var(--matcha);
+    }
+
+    .btn-cloud.is-error {
+      border-color: #F2BABA;
+      background: var(--akane-soft);
+      color: var(--akane);
+    }
+
+    .cloud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .btn-cloud.is-connected .cloud-dot {
+      background: var(--matcha);
+    }
+
+    .btn-cloud.is-syncing .cloud-dot {
+      background: var(--sora);
+    }
+
+    .btn-cloud.is-error .cloud-dot {
+      background: var(--akane);
+    }
+
+    .cloud-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: #FAF9F5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cloud-banner.is-connected {
+      background: #F2FAF6;
+      border-color: #C3E4D2;
+    }
+
+    .cloud-banner-info {
+      font-size: 0.84rem;
+      color: var(--ink-primary);
+    }
+
+    .cloud-banner-sub {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .cloud-guide {
+      background: #F6F8FB;
+      border: 1px solid #D7E2EE;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .cloud-guide strong {
+      color: var(--indigo);
+    }
+
+    .cloud-guide a {
+      color: var(--sora);
+      font-weight: 600;
+      text-decoration: underline;
+    }
+
+    .cloud-token-wrap {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cloud-token-wrap input {
+      flex: 1;
+    }
+
+    .cloud-mobile-box {
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed #B9DEC9;
+      background: #F7FCF9;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cloud-mobile-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--matcha);
+    }
+
+    .cloud-mobile-desc {
+      font-size: 0.76rem;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================
+       Sticky Header & Navigation
+  ======================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-seal" aria-hidden="true">番</div>
+          <div class="brand-text">
+            <h1>追番紀錄</h1>
+            <span>ANIME TRACKER · アニメ記録帳</span>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="globalSearchInput"
+              class="search-input"
+              placeholder="搜尋標題、季度、評級…"
+              autocomplete="off"
+              aria-label="即時搜尋動畫"
+            />
+            <button type="button" id="globalSearchClear" class="search-clear" title="清除搜尋" aria-label="清除搜尋">×</button>
+          </div>
+
+          <button type="button" id="btnSyncEpisodes" class="btn btn-sync" title="透過 AniList 同步所有進行中動畫的最新播出集數">
+            <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span>同步最新集數</span>
+          </button>
+
+          <button type="button" id="btnAddNew" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>+ 新建</span>
+          </button>
+
+          <button type="button" id="btnCloudSync" class="btn btn-cloud" title="設定跨裝置雲端同步（GitHub 私密 Gist）">
+            <span class="cloud-dot" aria-hidden="true"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+            </svg>
+            <span id="cloudBtnLabel">雲端同步</span>
+          </button>
+
+          <div class="backup-group" role="group" aria-label="JSON 備份工具">
+            <button type="button" id="btnExportJson" class="btn" title="匯出 JSON 備份檔案">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>匯出 JSON</span>
+            </button>
+            <button type="button" id="btnImportJson" class="btn" title="從 JSON 備份檔案匯入">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span>匯入 JSON</span>
+            </button>
+            <input type="file" id="importFileInput" accept="application/json,.json" class="sr-only" />
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs-bar" aria-label="追番視圖切換">
+        <div class="tabs-list" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="watching" role="tab" aria-selected="true">
+            進行中 <span class="tab-count" id="count-watching">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="completed" role="tab" aria-selected="false">
+            完食 <span class="tab-count" id="count-completed">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="plan" role="tab" aria-selected="false">
+            待補 <span class="tab-count" id="count-plan">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="overview" role="tab" aria-selected="false">
+            總覽 <span class="tab-count" id="count-overview">0</span>
+          </button>
+        </div>
+        <div class="header-meta" id="headerMeta">本地自動儲存中</div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================
+       Main View Container
+  ======================================== -->
+  <main class="app-main">
+    <div class="section-toolbar" id="sectionToolbar">
+      <div class="section-summary" id="sectionSummary"></div>
+      <div class="section-actions" id="sectionActions"></div>
+    </div>
+    <div id="viewRoot"></div>
+  </main>
+
+  <!-- ========================================
+       Add / Edit Anime Modal
+  ======================================== -->
+  <div class="modal-overlay" id="animeModal" role="dialog" aria-modal="true" aria-labelledby="animeModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="animeModalTitle">新建追番紀錄</h2>
+        <button type="button" class="modal-close" data-close-modal="animeModal" aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Yuc's Anime List + AniList Search (outside form so Enter never triggers validation) -->
+        <div class="yuc-search-panel">
+          <div class="yuc-panel-head">
+            <span class="yuc-panel-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              搜尋 Yuc's Anime List 動畫（支援繁簡中文、日文）
+            </span>
+            <button type="button" id="btnLoadAllYuc" class="yuc-scope-btn" title="預設載入近 3 年季度，點擊可擴展載入 2019–2023 全部歷史季度">
+              載入全部歷史季度
+            </button>
+          </div>
+
+          <div class="yuc-search-row">
+            <input
+              type="text"
+              id="yucSearchInput"
+              placeholder="輸入動畫名稱，例如：藥屋少女、青春之箱、葬送のフリーレン…"
+            />
+            <button type="button" id="btnYucSearch" class="btn btn-primary" style="height:36px;">搜尋</button>
+          </div>
+
+          <div class="yuc-status" id="yucSearchStatus">輸入關鍵字後按 Enter 或點擊搜尋；點擊結果即自動帶入 Yuc's Anime List 與 AniList 集數資訊。</div>
+          <div class="yuc-results" id="yucResultsList"></div>
+        </div>
+
+        <form id="animeForm" autocomplete="off">
+          <input type="hidden" id="fieldId" />
+
+          <div class="form-layout">
+            <div>
+              <div class="form-cover-preview" id="formCoverPreview">
+                <span>封面預覽<br/>4 : 5</span>
+              </div>
+              <button type="button" id="btnSwitchAnilistCover" class="yuc-scope-btn" style="width:100%;margin-top:6px;display:none;">
+                切換 AniList 海報
+              </button>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="fieldTitle">動畫標題 *</label>
+                <input type="text" id="fieldTitle" required placeholder="例如：藥屋少女的呢喃 第3期" />
+              </div>
+
+              <div class="form-field full">
+                <label for="fieldJpTitle">日文原名（選填，用於精準比對）</label>
+                <input type="text" id="fieldJpTitle" placeholder="例如：薬屋のひとりごと 第3期" />
+              </div>
+
+              <div class="form-field">
+                <label for="fieldSeason">播出季度</label>
+                <input type="text" id="fieldSeason" list="seasonSuggestions" placeholder="如 2026 Q4 秋" />
+                <datalist id="seasonSuggestions">
+                  <option value="2027 Q1 冬"></option>
+                  <option value="2026 Q4 秋"></option>
+                  <option value="2026 Q3 夏"></option>
+                  <option value="2026 Q2 春"></option>
+                  <option value="2026 Q1 冬"></option>
+                  <option value="2025 Q4 秋"></option>
+                  <option value="2025 Q3 夏"></option>
+                  <option value="2025 Q2 春"></option>
+                  <option value="2025 Q1 冬"></option>
+                  <option value="2024 Q4 秋"></option>
+                  <option value="2024 Q3 夏"></option>
+                  <option value="2024 Q2 春"></option>
+                  <option value="2024 Q1 冬"></option>
+                  <option value="2023 Q4 秋"></option>
+                </datalist>
+              </div>
+
+              <div class="form-field">
+                <label for="fieldStatus">追番分類</label>
+                <select id="fieldStatus">
+                  <option value="watching">進行中</option>
+                  <option value="completed">完食</option>
+                  <option value="plan">待補</option>
+                </select>
+              </div>
+
+              <div class="form-episodes-row">
+                <div class="form-field">
+                  <label for="fieldWatched">已看集數</label>
+                  <input type="number" id="fieldWatched" min="0" value="0" />
+                </div>
+                <div class="form-field">
+                  <label for="fieldLatest">最新播出集數</label>
+                  <input type="number" id="fieldLatest" min="0" value="0" />
+                </div>
+                <div class="form-field">
+                  <label for="fieldTotal">總集數</label>
+                  <input type="number" id="fieldTotal" min="0" value="12" />
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fieldRating">評級標籤</label>
+                <select id="fieldRating">
+                  <option value="">尚未評級</option>
+                  <option value="神作">👑 神作</option>
+                  <option value="好睇">✨ 好睇</option>
+                  <option value="一般">😐 一般</option>
+                  <option value="SHIT">💩 SHIT</option>
+                  <option value="另類享受">🍿 另類享受</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="fieldAnilistId">AniList ID</label>
+                <input type="number" id="fieldAnilistId" min="1" placeholder="同步集數用（自動填入）" />
+              </div>
+
+              <div class="form-field full">
+                <label for="fieldCover">封面圖片網址</label>
+                <input type="url" id="fieldCover" placeholder="https://..." />
+              </div>
+
+              <div class="form-field">
+                <label for="fieldAiringDay">每週更新日</label>
+                <select id="fieldAiringDay">
+                  <option value="">未設定</option>
+                  <option value="週一">週一</option>
+                  <option value="週二">週二</option>
+                  <option value="週三">週三</option>
+                  <option value="週四">週四</option>
+                  <option value="週五">週五</option>
+                  <option value="週六">週六</option>
+                  <option value="週日">週日</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label for="fieldLastWatched">最後觀看日期</label>
+                <input type="date" id="fieldLastWatched" />
+              </div>
+
+              <div class="form-field full">
+                <label for="fieldNote">備註 / 完食心得</label>
+                <textarea id="fieldNote" placeholder="記錄喜歡的角色、作畫亮點或觀後感（完食卡片與分享圖皆可顯示）…"></textarea>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="animeModal">取消</button>
+        <button type="submit" form="animeForm" class="btn btn-primary" id="btnSaveAnime">儲存紀錄</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================
+       IG Share Image Generator Modal
+  ======================================== -->
+  <div class="modal-overlay" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-dialog modal-share">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shareModalTitle">生成社交媒體分享圖（IG）</h2>
+        <button type="button" class="modal-close" data-close-modal="shareModal" aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="share-layout">
+          <div class="share-preview-box">
+            <canvas id="shareCanvas" width="1080" height="1350"></canvas>
+          </div>
+
+          <div class="share-options">
+            <div>
+              <span class="option-group-label">圖片比例</span>
+              <div class="segmented" id="shareRatioGroup">
+                <button type="button" class="seg-btn active" data-ratio="post">IG 貼文 4:5</button>
+                <button type="button" class="seg-btn" data-ratio="story">IG 限動 9:16</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="option-group-label">版面風格（5 款）</span>
+              <div class="segmented" id="shareThemeGroup">
+                <button type="button" class="seg-btn active" data-theme="washi">和紙素雅</button>
+                <button type="button" class="seg-btn" data-theme="sumi">墨夜鑑賞</button>
+                <button type="button" class="seg-btn" data-theme="sakura">櫻霧柔粉</button>
+                <button type="button" class="seg-btn" data-theme="aizome">富士靛藍</button>
+                <button type="button" class="seg-btn" data-theme="poster" style="grid-column: 1 / -1;">🎬 膠片滿版海報</button>
+              </div>
+            </div>
+
+            <label class="share-toggle">
+              <input type="checkbox" id="shareIncludeRating" checked />
+              <span>顯示評價標籤</span>
+            </label>
+
+            <label class="share-toggle">
+              <input type="checkbox" id="shareIncludeNote" checked />
+              <span>顯示備註心得</span>
+            </label>
+
+            <div class="form-hint" id="shareStatusHint">已生成高解析度 1080px PNG 圖片，可直接下載上傳至 Instagram。</div>
+
+            <div class="share-actions-stack">
+              <button type="button" id="btnDownloadShare" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>下載 PNG 分享圖</span>
+              </button>
+              <button type="button" id="btnCopyShare" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span>複製圖片到剪貼簿</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================
+       Cloud Sync Modal (GitHub Private Gist)
+  ======================================== -->
+  <div class="modal-overlay" id="cloudModal" role="dialog" aria-modal="true" aria-labelledby="cloudModalTitle">
+    <div class="modal-dialog" style="max-width: 560px;">
+      <div class="modal-header">
+        <h2 class="modal-title" id="cloudModalTitle">跨裝置雲端同步（GitHub 私密 Gist）</h2>
+        <button type="button" class="modal-close" data-close-modal="cloudModal" aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="cloud-banner" id="cloudBanner">
+          <div>
+            <div class="cloud-banner-info" id="cloudBannerTitle">尚未連線雲端同步</div>
+            <div class="cloud-banner-sub" id="cloudBannerSub">設定一次後，手機與電腦就會自動即時同步追番進度。</div>
+          </div>
+          <button type="button" id="btnCloudSyncNow" class="btn btn-sync" style="height:32px;display:none;">
+            立即同步
+          </button>
+        </div>
+
+        <div class="cloud-guide">
+          <strong>30 秒快速取得專屬同步金鑰（僅需 gist 權限）：</strong><br />
+          1. 點此開啟 <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Anime+Tracker+Cloud+Sync" target="_blank" rel="noopener noreferrer">GitHub Token 建立頁面（已自動勾選 gist）</a>。<br />
+          2. 建議將 Expiration 設為「No expiration」或較長期限，捲至最底點 <strong>Generate token</strong>。<br />
+          3. 複製產生的 <code>ghp_...</code> 貼入下方，Gist ID 留空會自動尋找或建立您的<strong>私密 Gist</strong>（外人看不到）。
+        </div>
+
+        <form id="cloudForm" autocomplete="off" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="form-field">
+            <label for="cloudTokenInput">GitHub Personal Access Token（僅存於本機瀏覽器）*</label>
+            <div class="cloud-token-wrap">
+              <input type="password" id="cloudTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" required />
+              <button type="button" id="btnToggleTokenVis" class="btn btn-ghost" style="height:36px;padding:0 10px;">顯示</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="cloudGistIdInput">私密 Gist ID（選填，留空將自動搜尋／建立）</label>
+            <input type="text" id="cloudGistIdInput" placeholder="留空即可自動偵測既有雲端紀錄或新建私密 Gist" />
+          </div>
+
+          <label class="share-toggle">
+            <input type="checkbox" id="cloudAutoSync" checked />
+            <span>自動同步（每次 +1、完食、編輯或切回分頁時自動同步）</span>
+          </label>
+        </form>
+
+        <div class="cloud-mobile-box" id="cloudMobileBox" style="display:none;">
+          <div class="cloud-mobile-title">📱 手機免打字一鍵連線</div>
+          <div class="cloud-mobile-desc">
+            點擊下方按鈕複製專屬同步連結傳到手機（如 WhatsApp / Telegram / AirDrop），手機點開後會<strong>自動套用設定、拉取最新進度並立即清除網址中的金鑰</strong>。請勿將此連結公開給他人。
+          </div>
+          <button type="button" id="btnCopyMobileLink" class="btn btn-sync" style="width:100%;">
+            複製手機一鍵同步連結
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" id="btnCloudDisconnect" class="btn btn-ghost" style="color:var(--akane);display:none;">中斷連線</button>
+        <div style="display:flex;gap:8px;margin-left:auto;">
+          <button type="button" class="btn btn-ghost" data-close-modal="cloudModal">關閉</button>
+          <button type="submit" form="cloudForm" id="btnCloudConnect" class="btn btn-primary">儲存並連線同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================
+       Toast Container
+  ======================================== -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================
+         Constants & Initial Sample Data
+      ======================================== */
+      const STORAGE_KEY = 'anime_tracker_jp_v1';
+      const STORAGE_DELETED_KEY = 'anime_tracker_deleted_v1';
+      const CLOUD_CONFIG_KEY = 'anime_tracker_cloud_v1';
+      const CLOUD_GIST_FILENAME = 'anime-tracker-data.json';
+      const YUC_CACHE_KEY = 'anime_tracker_yuc_cache_v1';
+      const YUC_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+      const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
+
+      const RATINGS = ['神作', '好睇', '一般', 'SHIT', '另類享受'];
+
+      const RATING_EMOJIS = {
+        '神作': '👑',
+        '好睇': '✨',
+        '一般': '😐',
+        'SHIT': '💩',
+        '另類享受': '🍿'
+      };
+
+      function formatRatingLabel(rating) {
+        if (!rating) return '';
+        const emoji = RATING_EMOJIS[rating] || '';
+        return emoji ? `${emoji} ${rating}` : rating;
+      }
+
+      const STATUS_LABELS = {
+        watching: '進行中',
+        completed: '完食',
+        plan: '待補'
+      };
+
+      const SEASON_MAP = {
+        '01': { q: 'Q1', label: '冬', anilist: 'WINTER' },
+        '04': { q: 'Q2', label: '春', anilist: 'SPRING' },
+        '07': { q: 'Q3', label: '夏', anilist: 'SUMMER' },
+        '10': { q: 'Q4', label: '秋', anilist: 'FALL' }
+      };
+
+      const ANILIST_SEASON_TO_TEXT = {
+        WINTER: 'Q1 冬',
+        SPRING: 'Q2 春',
+        SUMMER: 'Q3 夏',
+        FALL: 'Q4 秋'
+      };
+
+      const WEEKDAYS = ['週一', '週二', '週三', '週四', '週五', '週六', '週日'];
+      const JS_DAY_TO_WEEKDAY = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+      function getTodayWeekday() {
+        return JS_DAY_TO_WEEKDAY[new Date().getDay()];
+      }
+
+      /**
+       * Convert AniList nextAiringEpisode.airingAt (Unix timestamp in seconds)
+       * into local browser weekday ('週一' ~ '週日').
+       */
+      function airingAtToWeekday(airingAt) {
+        const ts = Number(airingAt);
+        if (!Number.isFinite(ts) || ts <= 0) return '';
+        const d = new Date(ts * 1000);
+        if (Number.isNaN(d.getTime())) return '';
+        return JS_DAY_TO_WEEKDAY[d.getDay()] || '';
+      }
+
+      /**
+       * Fallback: parse weekday from Yuc's Anime List broadcast text (e.g. '10/2周五深夜').
+       */
+      function parseBroadcastWeekday(text) {
+        const m = String(text || '').match(/[周週星期]([一二三四五六日天])/);
+        if (!m) return '';
+        const dayChar = m[1] === '天' ? '日' : m[1];
+        const candidate = `週${dayChar}`;
+        return WEEKDAYS.includes(candidate) ? candidate : '';
+      }
+
+      // 3 popular sample anime pre-populated on first visit
+      const INITIAL_SAMPLE_DATA = [
+        {
+          id: 'sample-kusuriya-s3',
+          title: '藥屋少女的呢喃 第3期',
+          jpTitle: '薬屋のひとりごと 第3期',
+          cover: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx195516-MJpUZlOberqH.jpg',
+          season: '2026 Q4 秋',
+          airingDay: '週五',
+          status: 'watching',
+          watchedEpisodes: 9,
+          latestEpisode: 11,
+          totalEpisodes: 12,
+          rating: '',
+          note: '貓貓推理解謎依舊精彩，第三期宮廷劇情張力滿滿！',
+          anilistId: 195516,
+          lastWatchedDate: '2026-12-12',
+          createdAt: '2026-10-05T12:00:00.000Z'
+        },
+        {
+          id: 'sample-aonohako-s2',
+          title: '青春之箱 第2期',
+          jpTitle: 'アオのハコ Season２',
+          cover: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx189123-0secXELIhkIW.jpg',
+          season: '2026 Q4 秋',
+          airingDay: '週日',
+          status: 'watching',
+          watchedEpisodes: 6,
+          latestEpisode: 10,
+          totalEpisodes: 12,
+          rating: '',
+          note: '校園運動與純愛氛圍拿捏得非常細膩，週末要一口氣補完。',
+          anilistId: 189123,
+          lastWatchedDate: '2026-12-06',
+          createdAt: '2026-10-08T12:00:00.000Z'
+        },
+        {
+          id: 'sample-frieren',
+          title: '葬送的芙莉蓮',
+          jpTitle: '葬送のフリーレン',
+          cover: 'https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg',
+          season: '2023 Q4 秋',
+          airingDay: '',
+          status: 'completed',
+          watchedEpisodes: 28,
+          latestEpisode: 28,
+          totalEpisodes: 28,
+          rating: '神作',
+          note: '靜謐溫柔的奇幻公路劇，配樂與作畫皆為頂級水準，每一話都像一首散文詩。',
+          anilistId: 154587,
+          lastWatchedDate: '2026-11-28',
+          createdAt: '2024-03-22T12:00:00.000Z'
+        }
+      ];
+
+      // Traditional -> Simplified character pairs for bilingual Chinese search on Yuc's Anime List
+      const T2S_PAIRS = [
+        '藥药','蓮莲','膽胆','黨党','劍剑','轉转','戰战','龍龙','國国','學学','園园','戀恋','愛爱',
+        '劇剧','場场','續续','話话','櫻樱','風风','雲云','時时','間间','異异','兒儿','貓猫','鳥鸟',
+        '銀银','滅灭','術术','迴回','進进','擊击','鏈链','鋸锯','諜谍','飯饭','獨独','搖摇','滾滚',
+        '無无','職职','關关','係系','書书','館馆','聖圣','騎骑','團团','偵侦','東东','復复','葉叶',
+        '鑽钻','蘆芦','葦苇','鐵铁','螢萤','蟲虫','遠远','腦脑','會会','實实','體体','點点','裝装',
+        '備备','強强','歸归','還还','殺杀','牆墙','萬万','艦舰','飛飞','戶户','惡恶','紋纹','賽赛',
+        '邊边','緣缘','滸浒','傳传','獅狮','獸兽','機机','總总','結结','終终','極极','靈灵','雙双',
+        '紅红','藍蓝','黃黄','綠绿','銅铜','夢梦','語语','記记','錄录','編编','響响','樂乐','聲声',
+        '優优','繪绘','畫画','動动','遊游','戲戏','電电','網网','絡络','鄉乡','麗丽','華华','陽阳',
+        '陰阴','與与','為为','從从','來来','後后','裡里','這这','個个','們们','將将','對对','說说',
+        '讀读','寫写','聽听','見见','覺觉','開开','門门','問问','題题','難难','歡欢','氣气','發发',
+        '現现','際际','經经','歷历','號号','碼码','標标','準准','確确','認认','識识','護护','衛卫',
+        '處处','變变','態态','勢势','報报','導导','員员','製制','專专','業业','區区','線线','條条',
+        '積积','數数','質质','級级','別别','類类','種种','樣样','絕绝','藝艺','獎奖','勵励','競竞',
+        '爭争','勝胜','負负','輸输','贏赢','買买','賣卖','費费','價价','錢钱','幣币','財财','貧贫',
+        '窮穷','貴贵','賤贱','輕轻','長长','寬宽','淺浅','舊旧','醜丑','壞坏','軟软','熱热','溫温',
+        '涼凉','乾干','濕湿','濁浊','純纯','雜杂','靜静','亂乱','齊齐','滿满','單单','眾众','許许',
+        '幾几','億亿','兩两','歲岁','紀纪','譯译','訂订','閱阅','覽览','訪访','談谈','論论','議议',
+        '評评','讚赞','嘆叹','驚惊','訝讶','懼惧','憂忧','慮虑','傷伤','淚泪','悅悦','願愿','憶亿',
+        '懷怀','賴赖','託托','奪夺','搶抢','盜盗','騙骗','詐诈','謊谎','詞词','節节','冊册','頁页',
+        '紙纸','筆笔','硯砚','圖图','視视','頻频','廳厅','樓楼','閣阁','橋桥','鎮镇','縣县','島岛',
+        '嶼屿','嶺岭','濤涛','霧雾','嵐岚','蒼苍','緋绯','蘭兰','楓树','樹树','鳳凤','鶴鹤','鷹鹰',
+        '鴉鸦','鴿鸽','雞鸡','鴨鸭','鵝鹅','魚鱼','鯨鲸','鯊鲨','鯉鲤','龜龟','蟻蚁','豬猪','鎧铠',
+        '鬥斗','禦御','壞坏','啟启','閉闭','鎖锁','鑰钥','鐘钟','錶表','鏡镜','燈灯','焰焰','喚唤',
+        '鳴鸣','鈴铃','簫箫','箋笺','鶴鹤','騎士','魔導','異世','轉生','網球','籃球','排球','足球'
+      ];
+      const T2S_MAP = new Map();
+      for (const pair of T2S_PAIRS) {
+        if (pair.length === 2) T2S_MAP.set(pair[0], pair[1]);
+      }
+
+      function normalizeText(str) {
+        if (!str) return '';
+        let out = '';
+        for (const ch of String(str).toLowerCase()) {
+          out += T2S_MAP.get(ch) || ch;
+        }
+        return out.replace(/[\s　\-_:：・！!？?「」『』()（）\[\]【】~～]/g, '');
+      }
+
+      /* ========================================
+         Application State
+      ======================================== */
+      const state = {
+        items: [],
+        deletedIds: {},
+        activeTab: 'watching', // watching | completed | plan | overview
+        searchQuery: '',
+        weekdayFilter: 'all', // all | today | 週一..週日
+        sortBy: 'updated', // updated | season | title | behind
+        collapsedSeasons: new Set(),
+        isSyncing: false,
+        // Cloud Sync (GitHub Private Gist)
+        cloud: {
+          token: '',
+          gistId: '',
+          autoSync: true,
+          lastSyncedAt: '',
+          status: 'idle', // idle | syncing | synced | error
+          lastError: '',
+          lastPullTs: 0
+        },
+        // Yuc's Anime List state
+        yucSeasonsAvailable: [],
+        yucLoadedSlugs: new Set(),
+        yucEntries: [],
+        yucLoading: false,
+        yucAllLoaded: false,
+        // Form auxiliary
+        pendingAnilistCover: '',
+        pendingYucCover: '',
+        // Share modal state
+        shareItemId: null,
+        shareRatio: 'post', // post | story
+        shareTheme: 'washi', // washi | sumi | sakura | aizome | poster
+        shareIncludeRating: true,
+        shareIncludeNote: true
+      };
+
+      /* ========================================
+         DOM Elements
+      ======================================== */
+      const dom = {
+        viewRoot: document.getElementById('viewRoot'),
+        sectionSummary: document.getElementById('sectionSummary'),
+        sectionActions: document.getElementById('sectionActions'),
+        globalSearchInput: document.getElementById('globalSearchInput'),
+        globalSearchClear: document.getElementById('globalSearchClear'),
+        btnSyncEpisodes: document.getElementById('btnSyncEpisodes'),
+        syncIcon: document.getElementById('syncIcon'),
+        btnAddNew: document.getElementById('btnAddNew'),
+        btnCloudSync: document.getElementById('btnCloudSync'),
+        cloudBtnLabel: document.getElementById('cloudBtnLabel'),
+        btnExportJson: document.getElementById('btnExportJson'),
+        btnImportJson: document.getElementById('btnImportJson'),
+        importFileInput: document.getElementById('importFileInput'),
+        headerMeta: document.getElementById('headerMeta'),
+        tabBtns: Array.from(document.querySelectorAll('.tab-btn')),
+        counts: {
+          watching: document.getElementById('count-watching'),
+          completed: document.getElementById('count-completed'),
+          plan: document.getElementById('count-plan'),
+          overview: document.getElementById('count-overview')
+        },
+        // Add/Edit Modal
+        animeModal: document.getElementById('animeModal'),
+        animeModalTitle: document.getElementById('animeModalTitle'),
+        animeForm: document.getElementById('animeForm'),
+        yucSearchInput: document.getElementById('yucSearchInput'),
+        btnYucSearch: document.getElementById('btnYucSearch'),
+        btnLoadAllYuc: document.getElementById('btnLoadAllYuc'),
+        yucSearchStatus: document.getElementById('yucSearchStatus'),
+        yucResultsList: document.getElementById('yucResultsList'),
+        formCoverPreview: document.getElementById('formCoverPreview'),
+        btnSwitchAnilistCover: document.getElementById('btnSwitchAnilistCover'),
+        fieldId: document.getElementById('fieldId'),
+        fieldTitle: document.getElementById('fieldTitle'),
+        fieldJpTitle: document.getElementById('fieldJpTitle'),
+        fieldSeason: document.getElementById('fieldSeason'),
+        fieldStatus: document.getElementById('fieldStatus'),
+        fieldWatched: document.getElementById('fieldWatched'),
+        fieldLatest: document.getElementById('fieldLatest'),
+        fieldTotal: document.getElementById('fieldTotal'),
+        fieldRating: document.getElementById('fieldRating'),
+        fieldAnilistId: document.getElementById('fieldAnilistId'),
+        fieldCover: document.getElementById('fieldCover'),
+        fieldAiringDay: document.getElementById('fieldAiringDay'),
+        fieldLastWatched: document.getElementById('fieldLastWatched'),
+        fieldNote: document.getElementById('fieldNote'),
+        // Share Modal
+        shareModal: document.getElementById('shareModal'),
+        shareCanvas: document.getElementById('shareCanvas'),
+        shareRatioGroup: document.getElementById('shareRatioGroup'),
+        shareThemeGroup: document.getElementById('shareThemeGroup'),
+        shareIncludeRating: document.getElementById('shareIncludeRating'),
+        shareIncludeNote: document.getElementById('shareIncludeNote'),
+        shareStatusHint: document.getElementById('shareStatusHint'),
+        btnDownloadShare: document.getElementById('btnDownloadShare'),
+        btnCopyShare: document.getElementById('btnCopyShare'),
+        // Cloud Sync Modal
+        cloudModal: document.getElementById('cloudModal'),
+        cloudBanner: document.getElementById('cloudBanner'),
+        cloudBannerTitle: document.getElementById('cloudBannerTitle'),
+        cloudBannerSub: document.getElementById('cloudBannerSub'),
+        btnCloudSyncNow: document.getElementById('btnCloudSyncNow'),
+        cloudForm: document.getElementById('cloudForm'),
+        cloudTokenInput: document.getElementById('cloudTokenInput'),
+        btnToggleTokenVis: document.getElementById('btnToggleTokenVis'),
+        cloudGistIdInput: document.getElementById('cloudGistIdInput'),
+        cloudAutoSync: document.getElementById('cloudAutoSync'),
+        cloudMobileBox: document.getElementById('cloudMobileBox'),
+        btnCopyMobileLink: document.getElementById('btnCopyMobileLink'),
+        btnCloudDisconnect: document.getElementById('btnCloudDisconnect'),
+        btnCloudConnect: document.getElementById('btnCloudConnect'),
+        // Toast
+        toastContainer: document.getElementById('toastContainer')
+      };
+
+      /* ========================================
+         Utilities
+      ======================================== */
+      function todayString() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function generateId() {
+        return 'anime-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function upgradeImageUrl(url) {
+        if (!url) return '';
+        return String(url).trim().replace(/^http:\/\/(i[0-2]\.hdslb\.com)/i, 'https://$1');
+      }
+
+      function slugToSeasonText(slug) {
+        const m = String(slug || '').match(/^(\d{4})(\d{2})$/);
+        if (!m) return '';
+        const info = SEASON_MAP[m[2]];
+        if (!info) return `${m[1]}`;
+        return `${m[1]} ${info.q} ${info.label}`;
+      }
+
+      function seasonSortScore(seasonStr) {
+        const m = String(seasonStr || '').match(/(\d{4})\s*Q([1-4])/i);
+        if (m) return Number(m[1]) * 10 + Number(m[2]);
+        const y = String(seasonStr || '').match(/(\d{4})/);
+        if (y) return Number(y[1]) * 10;
+        return 0;
+      }
+
+      /**
+       * Calculate catchup badge strictly per spec:
+       * - watched >= latest (equal or ahead): green '✓ 已追平'
+       * - behind 1~3 eps: blue '待補 X 集'
+       * - behind > 3 eps: orange '待補 X 集'
+       */
+      function computeCatchupBadge(item) {
+        const watched = Math.max(0, Number(item.watchedEpisodes) || 0);
+        const latest = Math.max(0, Number(item.latestEpisode) || 0);
+        const total = Math.max(0, Number(item.totalEpisodes) || 0);
+        const effectiveLatest = latest > 0 ? latest : (item.status === 'completed' ? total : 0);
+
+        if (effectiveLatest === 0 && watched === 0) {
+          return { text: '尚未開播', className: 'badge-upcoming', behind: 0 };
+        }
+        const behind = Math.max(0, effectiveLatest - watched);
+        if (behind === 0) {
+          return { text: '✓ 已追平', className: 'badge-caught-up', behind: 0 };
+        }
+        if (behind <= 3) {
+          return { text: `待補 ${behind} 集`, className: 'badge-behind-few', behind };
+        }
+        return { text: `待補 ${behind} 集`, className: 'badge-behind-many', behind };
+      }
+
+      function showToast(message, type = 'info') {
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        dom.toastContainer.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          el.style.transition = 'opacity 200ms ease, transform 200ms ease';
+          setTimeout(() => el.remove(), 220);
+        }, 3200);
+      }
+
+      /* ========================================
+         Persistence (localStorage)
+      ======================================== */
+      function loadItems() {
+        try {
+          const rawDel = localStorage.getItem(STORAGE_DELETED_KEY);
+          if (rawDel) {
+            const parsedDel = JSON.parse(rawDel);
+            if (parsedDel && typeof parsedDel === 'object' && !Array.isArray(parsedDel)) {
+              state.deletedIds = parsedDel;
+            }
+          }
+        } catch {
+          state.deletedIds = {};
+        }
+
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
+            saveItems(false, false);
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const sampleDayMap = new Map(INITIAL_SAMPLE_DATA.map((s) => [s.id, s.airingDay]));
+            state.items = parsed.map((entry) => {
+              const clean = sanitizeAnimeItem(entry);
+              if (!clean.airingDay && sampleDayMap.get(clean.id)) {
+                clean.airingDay = sampleDayMap.get(clean.id);
+              }
+              return clean;
+            });
+          } else {
+            state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
+            saveItems(false, false);
+          }
+        } catch (err) {
+          console.error('Failed to load localStorage:', err);
+          state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
+        }
+      }
+
+      function sanitizeAnimeItem(raw) {
+        const status = ['watching', 'completed', 'plan'].includes(raw.status) ? raw.status : 'watching';
+        const rawRating = raw.rating === 'SHITS' ? 'SHIT' : raw.rating;
+        const rating = RATINGS.includes(rawRating) ? rawRating : '';
+        const rawDay = String(raw.airingDay || '').trim();
+        const airingDay = WEEKDAYS.includes(rawDay) ? rawDay : parseBroadcastWeekday(rawDay);
+        const createdAt = raw.createdAt || new Date().toISOString();
+        return {
+          id: raw.id ? String(raw.id) : generateId(),
+          title: String(raw.title || '未命名動畫').trim(),
+          jpTitle: String(raw.jpTitle || '').trim(),
+          cover: upgradeImageUrl(raw.cover || ''),
+          season: String(raw.season || '').trim(),
+          airingDay,
+          status,
+          watchedEpisodes: Math.max(0, parseInt(raw.watchedEpisodes, 10) || 0),
+          latestEpisode: Math.max(0, parseInt(raw.latestEpisode, 10) || 0),
+          totalEpisodes: Math.max(0, parseInt(raw.totalEpisodes, 10) || 0),
+          rating,
+          note: String(raw.note || '').trim(),
+          anilistId: raw.anilistId ? parseInt(raw.anilistId, 10) || null : null,
+          lastWatchedDate: String(raw.lastWatchedDate || '').trim(),
+          createdAt,
+          updatedAt: raw.updatedAt || createdAt
+        };
+      }
+
+      function saveItems(updateMeta = true, triggerCloud = true) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+          localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(state.deletedIds));
+          if (updateMeta) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            dom.headerMeta.textContent = state.cloud.token
+              ? `本機已儲存 ${hh}:${mm}`
+              : `已自動儲存於 ${hh}:${mm}`;
+          }
+          if (triggerCloud && state.cloud.token && state.cloud.autoSync) {
+            scheduleCloudPush();
+          }
+        } catch (err) {
+          console.error('Failed to save to localStorage:', err);
+          showToast('無法寫入本地儲存空間，請檢查瀏覽器設定', 'error');
+        }
+      }
+
+      /* ========================================
+         Filtering & Sorting
+      ======================================== */
+      function getFilteredItems(tab) {
+        const q = normalizeText(state.searchQuery);
+        let list = tab === 'overview'
+          ? [...state.items]
+          : state.items.filter((item) => item.status === tab);
+
+        if (q) {
+          list = list.filter((item) => {
+            const hay = normalizeText(`${item.title} ${item.jpTitle} ${item.season} ${item.airingDay} ${item.rating} ${item.note}`);
+            return hay.includes(q);
+          });
+        }
+
+        if (tab === 'watching' && state.weekdayFilter !== 'all') {
+          const targetDay = state.weekdayFilter === 'today' ? getTodayWeekday() : state.weekdayFilter;
+          list = list.filter((item) => item.airingDay === targetDay);
+        }
+
+        if (tab !== 'overview') {
+          list.sort((a, b) => {
+            if (state.sortBy === 'season') {
+              return seasonSortScore(b.season) - seasonSortScore(a.season) || a.title.localeCompare(b.title, 'zh-Hant');
+            }
+            if (state.sortBy === 'title') {
+              return a.title.localeCompare(b.title, 'zh-Hant');
+            }
+            if (state.sortBy === 'behind') {
+              return computeCatchupBadge(b).behind - computeCatchupBadge(a).behind;
+            }
+            // Default: most recently watched / created
+            const da = a.lastWatchedDate || a.createdAt || '';
+            const db = b.lastWatchedDate || b.createdAt || '';
+            return db.localeCompare(da);
+          });
+        }
+        return list;
+      }
+
+      /* ========================================
+         Rendering
+      ======================================== */
+      function updateCounts() {
+        dom.counts.watching.textContent = state.items.filter((i) => i.status === 'watching').length;
+        dom.counts.completed.textContent = state.items.filter((i) => i.status === 'completed').length;
+        dom.counts.plan.textContent = state.items.filter((i) => i.status === 'plan').length;
+        dom.counts.overview.textContent = state.items.length;
+      }
+
+      function render() {
+        updateCounts();
+
+        dom.tabBtns.forEach((btn) => {
+          const isActive = btn.dataset.tab === state.activeTab;
+          btn.classList.toggle('active', isActive);
+          btn.setAttribute('aria-selected', String(isActive));
+        });
+
+        const items = getFilteredItems(state.activeTab);
+
+        if (state.activeTab === 'overview') {
+          renderOverview(items);
+        } else {
+          renderGallery(items);
+        }
+      }
+
+      function groupItemsBySeason(items) {
+        const grouped = new Map();
+        for (const item of items) {
+          const key = item.season || '未分類季度';
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(item);
+        }
+        const sortedSeasons = Array.from(grouped.keys()).sort((a, b) => {
+          if (a === '未分類季度') return 1;
+          if (b === '未分類季度') return -1;
+          return seasonSortScore(b) - seasonSortScore(a) || b.localeCompare(a);
+        });
+        return { grouped, sortedSeasons };
+      }
+
+      function seasonCollapseKey(tab, season) {
+        return `${tab}::${season}`;
+      }
+
+      function buildWeekdayFilterBarHtml() {
+        if (state.activeTab !== 'watching') return '';
+        const today = getTodayWeekday();
+        const allWatching = state.items.filter((i) => i.status === 'watching');
+        const todayCount = allWatching.filter((i) => i.airingDay === today).length;
+
+        const dayPills = WEEKDAYS.map((day) => {
+          const count = allWatching.filter((i) => i.airingDay === day).length;
+          const active = state.weekdayFilter === day ? 'active' : '';
+          return `
+            <button type="button" class="weekday-pill ${active}" data-action="filter-weekday" data-day="${day}">
+              <span>${day}</span>
+              ${count > 0 ? `<span class="weekday-pill-count">${count}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <div class="weekday-filter-bar" role="group" aria-label="依每週更新日篩選">
+            <button type="button" class="weekday-pill ${state.weekdayFilter === 'all' ? 'active' : ''}" data-action="filter-weekday" data-day="all">
+              <span>全部</span>
+              <span class="weekday-pill-count">${allWatching.length}</span>
+            </button>
+            <button type="button" class="weekday-pill is-today-pill ${state.weekdayFilter === 'today' ? 'active' : ''}" data-action="filter-weekday" data-day="today">
+              <span>今日更新（${today}）</span>
+              <span class="weekday-pill-count">${todayCount}</span>
+            </button>
+            ${dayPills}
+          </div>
+        `;
+      }
+
+      function renderGallery(items) {
+        const tabLabel = STATUS_LABELS[state.activeTab];
+        const queryNote = state.searchQuery ? `（篩選「${escapeHtml(state.searchQuery)}」）` : '';
+        const dayFilterNote = (state.activeTab === 'watching' && state.weekdayFilter !== 'all')
+          ? ` · ${state.weekdayFilter === 'today' ? `今日更新（${getTodayWeekday()}）` : `${state.weekdayFilter}更新`}`
+          : '';
+        const { grouped, sortedSeasons } = groupItemsBySeason(items);
+        const seasonCountNote = sortedSeasons.length > 0 ? `（${sortedSeasons.length} 個季度）` : '';
+        dom.sectionSummary.innerHTML = `<span><strong>${tabLabel}</strong>${dayFilterNote} · 共 ${items.length} 部作品${seasonCountNote}${queryNote}</span>`;
+
+        dom.sectionActions.innerHTML = `
+          ${sortedSeasons.length > 0 ? `
+            <button type="button" class="btn btn-ghost" style="height:32px;font-size:0.78rem;" id="btnExpandAll">全部展開</button>
+            <button type="button" class="btn btn-ghost" style="height:32px;font-size:0.78rem;" id="btnCollapseAll">全部收合</button>
+          ` : ''}
+          <label class="sr-only" for="sortSelect">排序方式</label>
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="updated" ${state.sortBy === 'updated' ? 'selected' : ''}>最近觀看排序</option>
+            <option value="behind" ${state.sortBy === 'behind' ? 'selected' : ''}>待補集數優先</option>
+            <option value="title" ${state.sortBy === 'title' ? 'selected' : ''}>標題筆畫排序</option>
+          </select>
+        `;
+        document.getElementById('sortSelect').addEventListener('change', (e) => {
+          state.sortBy = e.target.value;
+          render();
+        });
+        if (sortedSeasons.length > 0) {
+          document.getElementById('btnExpandAll').addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.delete(seasonCollapseKey(state.activeTab, s)));
+            render();
+          });
+          document.getElementById('btnCollapseAll').addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.add(seasonCollapseKey(state.activeTab, s)));
+            render();
+          });
+        }
+
+        const weekdayBarHtml = buildWeekdayFilterBarHtml();
+
+        if (items.length === 0) {
+          const isDayFiltered = state.activeTab === 'watching' && state.weekdayFilter !== 'all';
+          const targetDayLabel = state.weekdayFilter === 'today' ? `今天（${getTodayWeekday()}）` : state.weekdayFilter;
+          dom.viewRoot.innerHTML = `
+            ${weekdayBarHtml}
+            <div class="empty-state">
+              <div class="empty-state-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                  <path d="M10 9l5 3-5 3V9z"></path>
+                </svg>
+              </div>
+              <h3>${isDayFiltered ? `${targetDayLabel}沒有安排更新的新番` : (state.searchQuery ? '找不到符合條件的動畫' : `「${tabLabel}」目前還沒有紀錄`)}</h3>
+              <p>${isDayFiltered ? '可切換其他星期查看，或在動畫編輯中設定每週更新日。' : (state.searchQuery ? '試著清除搜尋關鍵字，或切換其他分頁查看。' : '點擊右上角「+ 新建」即可從 Yuc\'s Anime List 快速搜尋並加入動畫。')}</p>
+              ${isDayFiltered
+                ? `<button type="button" class="btn btn-ghost" id="btnEmptyResetDay">顯示全部星期</button>`
+                : (state.searchQuery
+                  ? `<button type="button" class="btn btn-ghost" id="btnEmptyClearSearch">清除搜尋</button>`
+                  : `<button type="button" class="btn btn-primary" id="btnEmptyAdd">+ 新建追番紀錄</button>`)}
+            </div>
+          `;
+          const resetDayBtn = document.getElementById('btnEmptyResetDay');
+          if (resetDayBtn) {
+            resetDayBtn.addEventListener('click', () => {
+              state.weekdayFilter = 'all';
+              render();
+            });
+          }
+          const clearBtn = document.getElementById('btnEmptyClearSearch');
+          if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+              state.searchQuery = '';
+              dom.globalSearchInput.value = '';
+              dom.globalSearchClear.classList.remove('visible');
+              render();
+            });
+          }
+          const addBtn = document.getElementById('btnEmptyAdd');
+          if (addBtn) addBtn.addEventListener('click', () => openAnimeModal(null, state.activeTab));
+          return;
+        }
+
+        const groupsHtml = sortedSeasons.map((season) => {
+          const groupItems = grouped.get(season);
+          const isCollapsed = state.collapsedSeasons.has(seasonCollapseKey(state.activeTab, season));
+          const cardsHtml = groupItems.map((item) => buildCardHtml(item)).join('');
+
+          let extraStat = '';
+          if (state.activeTab === 'watching') {
+            const caughtUp = groupItems.filter((i) => computeCatchupBadge(i).behind === 0 && (i.latestEpisode > 0 || i.watchedEpisodes > 0)).length;
+            extraStat = `<span>·</span><span>已追平 ${caughtUp} 部</span>`;
+          } else if (state.activeTab === 'completed') {
+            const masterpieces = groupItems.filter((i) => i.rating === '神作').length;
+            if (masterpieces > 0) extraStat = `<span>·</span><span>👑 神作 ${masterpieces} 部</span>`;
+          }
+
+          return `
+            <section class="season-group ${isCollapsed ? 'collapsed' : ''}" data-season-group="${escapeHtml(season)}">
+              <button type="button" class="season-group-header" data-action="toggle-season" data-season="${escapeHtml(season)}" aria-expanded="${!isCollapsed}">
+                <span class="season-group-title">
+                  <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>${escapeHtml(season)}</span>
+                </span>
+                <span class="season-group-stats">
+                  <span>共 ${groupItems.length} 部</span>
+                  ${extraStat}
+                </span>
+              </button>
+              <div class="season-group-body gallery-group-body">
+                <div class="gallery-grid">${cardsHtml}</div>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        dom.viewRoot.innerHTML = `${weekdayBarHtml}<div class="overview-wrap">${groupsHtml}</div>`;
+      }
+
+      function buildCardHtml(item) {
+        const badge = computeCatchupBadge(item);
+        const totalDisplay = item.totalEpisodes > 0 ? item.totalEpisodes : '?';
+        const pct = item.totalEpisodes > 0
+          ? Math.min(100, Math.round((item.watchedEpisodes / item.totalEpisodes) * 100))
+          : (item.latestEpisode > 0 ? Math.min(100, Math.round((item.watchedEpisodes / item.latestEpisode) * 100)) : 0);
+        const isAtMax = item.totalEpisodes > 0 && item.watchedEpisodes >= item.totalEpisodes;
+        const isWatchingTab = state.activeTab === 'watching';
+        const isCompletedTab = state.activeTab === 'completed';
+
+        const coverHtml = item.cover
+          ? `<img class="card-cover" src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerPolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+             <div class="card-cover-placeholder" style="display:none;"><span>${escapeHtml(item.title)}</span></div>`
+          : `<div class="card-cover-placeholder"><span>${escapeHtml(item.title)}</span></div>`;
+
+        let airingDayHtml = '';
+        if (isWatchingTab) {
+          const today = getTodayWeekday();
+          if (item.airingDay) {
+            const isToday = item.airingDay === today;
+            airingDayHtml = `
+              <div class="airing-day-row">
+                <span class="airing-day-badge ${isToday ? 'is-today' : ''}">
+                  ${isToday ? '<span class="airing-today-dot" aria-hidden="true"></span>' : ''}
+                  <span>${isToday ? `今日更新 · ${escapeHtml(item.airingDay)}` : `每${escapeHtml(item.airingDay)}更新`}</span>
+                </span>
+              </div>
+            `;
+          } else {
+            airingDayHtml = `
+              <div class="airing-day-row">
+                <span class="airing-day-badge is-unset">未設定更新日</span>
+              </div>
+            `;
+          }
+        }
+
+        const completedExtraHtml = isCompletedTab ? `
+          <div class="completed-extra">
+            <div class="completed-rating-row">
+              <span class="card-season-text">完食評級</span>
+              ${item.rating
+                ? `<span class="rating-tag rating-${escapeHtml(item.rating)}">${escapeHtml(formatRatingLabel(item.rating))}</span>`
+                : `<span class="card-season-text">未評級</span>`}
+            </div>
+            <div class="card-note ${item.note ? '' : 'empty'}" title="${escapeHtml(item.note)}">
+              ${item.note ? escapeHtml(item.note) : '尚未填寫心得備註…'}
+            </div>
+            <button type="button" class="btn-share-card" data-action="share" data-id="${escapeHtml(item.id)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              <span>分享至 IG</span>
+            </button>
+          </div>
+        ` : '';
+
+        return `
+          <article class="anime-card" data-id="${escapeHtml(item.id)}">
+            <div class="card-cover-wrap">
+              ${coverHtml}
+            </div>
+
+            <div class="card-body">
+              <h3 class="card-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h3>
+
+              <div class="card-meta-row">
+                <span class="card-season-text">${escapeHtml(item.season || '季度未定')}</span>
+                <span class="badge ${badge.className}">${escapeHtml(badge.text)}</span>
+              </div>
+
+              ${airingDayHtml}
+
+              <div class="progress-row">
+                <span class="progress-count">${item.watchedEpisodes}/${totalDisplay} 話</span>
+                ${item.latestEpisode > 0 ? `<span class="progress-latest">最新第 ${item.latestEpisode} 話</span>` : ''}
+              </div>
+
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill ${pct >= 100 || item.status === 'completed' ? 'is-done' : ''}" style="width: ${pct}%"></div>
+              </div>
+
+              <div class="card-date">${item.lastWatchedDate ? `最後觀看 ${escapeHtml(item.lastWatchedDate)}` : '尚未開始觀看'}</div>
+
+              ${completedExtraHtml}
+            </div>
+
+            <div class="card-footer">
+              <div class="footer-left">
+                <button
+                  type="button"
+                  class="btn-plus-one"
+                  data-action="plus-one"
+                  data-id="${escapeHtml(item.id)}"
+                  ${isAtMax ? 'disabled title="已達總集數"' : 'title="已看集數 +1"'}
+                >+1</button>
+
+                <label class="quick-complete" title="快速切換完食狀態">
+                  <input
+                    type="checkbox"
+                    data-action="toggle-complete"
+                    data-id="${escapeHtml(item.id)}"
+                    ${item.status === 'completed' ? 'checked' : ''}
+                  />
+                  <span>完食</span>
+                </label>
+              </div>
+
+              <div class="footer-actions">
+                <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(item.id)}" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(item.id)}" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderOverview(items) {
+        const { grouped, sortedSeasons } = groupItemsBySeason(items);
+
+        const completedCount = items.filter((i) => i.status === 'completed').length;
+        dom.sectionSummary.innerHTML = `<span><strong>季度總覽</strong> · 共 ${items.length} 部動畫（${sortedSeasons.length} 個季度 · 已完食 ${completedCount} 部）</span>`;
+        dom.sectionActions.innerHTML = sortedSeasons.length > 0 ? `
+          <button type="button" class="btn btn-ghost" style="height:30px;font-size:0.78rem;" id="btnExpandAll">全部展開</button>
+          <button type="button" class="btn btn-ghost" style="height:30px;font-size:0.78rem;" id="btnCollapseAll">全部收合</button>
+        ` : '';
+
+        if (sortedSeasons.length > 0) {
+          document.getElementById('btnExpandAll').addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.delete(seasonCollapseKey('overview', s)));
+            render();
+          });
+          document.getElementById('btnCollapseAll').addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.add(seasonCollapseKey('overview', s)));
+            render();
+          });
+        }
+
+        if (items.length === 0) {
+          dom.viewRoot.innerHTML = `
+            <div class="empty-state">
+              <h3>尚無動畫紀錄</h3>
+              <p>點擊右上角「+ 新建」開始建立您的追番清單。</p>
+            </div>
+          `;
+          return;
+        }
+
+        const html = sortedSeasons.map((season) => {
+          const groupItems = grouped.get(season);
+          const doneInGroup = groupItems.filter((i) => i.status === 'completed').length;
+          const isCollapsed = state.collapsedSeasons.has(seasonCollapseKey('overview', season));
+
+          const rowsHtml = groupItems.map((item) => {
+            const totalDisp = item.totalEpisodes > 0 ? item.totalEpisodes : '?';
+            const pct = item.totalEpisodes > 0
+              ? Math.min(100, Math.round((item.watchedEpisodes / item.totalEpisodes) * 100))
+              : 0;
+            const statusClass = item.status === 'watching'
+              ? 'status-pill-watching'
+              : (item.status === 'completed' ? 'status-pill-completed' : 'status-pill-plan');
+            const badge = computeCatchupBadge(item);
+
+            return `
+              <tr>
+                <td style="width:66px;">
+                  ${item.cover
+                    ? `<img class="table-thumb" src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerPolicy="no-referrer" />`
+                    : `<div class="table-thumb" style="display:grid;place-items:center;font-size:0.65rem;color:var(--ink-muted);">無圖</div>`}
+                </td>
+                <td>
+                  <div class="table-title-main">${escapeHtml(item.title)}</div>
+                  ${item.jpTitle ? `<div class="table-title-sub">${escapeHtml(item.jpTitle)}</div>` : ''}
+                </td>
+                <td>
+                  <span class="badge ${statusClass}">${STATUS_LABELS[item.status]}</span>
+                </td>
+                <td class="table-progress-cell">
+                  <div class="table-progress-top">
+                    <span>${item.watchedEpisodes}/${totalDisp}</span>
+                    ${item.status === 'watching' ? `<span class="badge ${badge.className}" style="font-size:0.68rem;padding:1px 6px;">${escapeHtml(badge.text)}</span>` : ''}
+                  </div>
+                  <div class="progress-track" style="max-width:150px;">
+                    <div class="progress-fill ${pct >= 100 || item.status === 'completed' ? 'is-done' : ''}" style="width:${pct}%"></div>
+                  </div>
+                </td>
+                <td>
+                  ${item.rating
+                    ? `<span class="rating-tag rating-${escapeHtml(item.rating)}">${escapeHtml(formatRatingLabel(item.rating))}</span>`
+                    : `<span style="color:var(--ink-muted);">—</span>`}
+                </td>
+                <td style="width:92px;text-align:right;white-space:nowrap;">
+                  ${item.status === 'completed' ? `
+                    <button type="button" class="icon-btn" data-action="share" data-id="${escapeHtml(item.id)}" title="分享至 IG" aria-label="分享 ${escapeHtml(item.title)}">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                      </svg>
+                    </button>
+                  ` : ''}
+                  <button type="button" class="icon-btn" data-action="edit" data-id="${escapeHtml(item.id)}" title="編輯" aria-label="編輯 ${escapeHtml(item.title)}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn danger" data-action="delete" data-id="${escapeHtml(item.id)}" title="刪除" aria-label="刪除 ${escapeHtml(item.title)}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          return `
+            <section class="season-group ${isCollapsed ? 'collapsed' : ''}" data-season-group="${escapeHtml(season)}">
+              <button type="button" class="season-group-header" data-action="toggle-season" data-season="${escapeHtml(season)}" aria-expanded="${!isCollapsed}">
+                <span class="season-group-title">
+                  <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>${escapeHtml(season)}</span>
+                </span>
+                <span class="season-group-stats">
+                  <span>共 ${groupItems.length} 部</span>
+                  <span>·</span>
+                  <span>完食 ${doneInGroup} 部</span>
+                </span>
+              </button>
+              <div class="season-group-body">
+                <table class="overview-table">
+                  <thead>
+                    <tr>
+                      <th>封面</th>
+                      <th>動畫名稱</th>
+                      <th>狀態</th>
+                      <th>進度</th>
+                      <th>評級</th>
+                      <th style="text-align:right;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        dom.viewRoot.innerHTML = `<div class="overview-wrap">${html}</div>`;
+      }
+
+      /* ========================================
+         Card & Overview Event Delegation
+      ======================================== */
+      dom.viewRoot.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === 'filter-weekday') {
+          state.weekdayFilter = target.dataset.day || 'all';
+          render();
+          return;
+        }
+
+        if (action === 'toggle-season') {
+          const season = target.dataset.season;
+          const key = seasonCollapseKey(state.activeTab, season);
+          if (state.collapsedSeasons.has(key)) {
+            state.collapsedSeasons.delete(key);
+          } else {
+            state.collapsedSeasons.add(key);
+          }
+          render();
+          return;
+        }
+
+        const id = target.dataset.id;
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        if (action === 'plus-one') {
+          const next = item.watchedEpisodes + 1;
+          item.watchedEpisodes = item.totalEpisodes > 0 ? Math.min(next, item.totalEpisodes) : next;
+          item.lastWatchedDate = todayString();
+          item.updatedAt = new Date().toISOString();
+          saveItems();
+          render();
+          const badge = computeCatchupBadge(item);
+          showToast(`《${item.title}》進度更新為第 ${item.watchedEpisodes} 話（${badge.text}）`, 'success');
+        } else if (action === 'edit') {
+          openAnimeModal(item);
+        } else if (action === 'delete') {
+          if (confirm(`確定要刪除《${item.title}》嗎？此動作無法復原。`)) {
+            state.items = state.items.filter((x) => x.id !== id);
+            state.deletedIds[id] = new Date().toISOString();
+            saveItems();
+            render();
+            showToast(`已刪除《${item.title}》`);
+          }
+        } else if (action === 'share') {
+          openShareModal(item);
+        }
+      });
+
+      dom.viewRoot.addEventListener('change', (e) => {
+        const target = e.target.closest('[data-action="toggle-complete"]');
+        if (!target) return;
+        const id = target.dataset.id;
+        const item = state.items.find((x) => x.id === id);
+        if (!item) return;
+
+        if (target.checked) {
+          item.status = 'completed';
+          if (item.totalEpisodes > 0 && item.watchedEpisodes < item.totalEpisodes) {
+            item.watchedEpisodes = item.totalEpisodes;
+          }
+          if (item.latestEpisode < item.watchedEpisodes) {
+            item.latestEpisode = item.watchedEpisodes;
+          }
+          item.lastWatchedDate = todayString();
+          item.updatedAt = new Date().toISOString();
+          saveItems();
+          render();
+          showToast(`恭喜完食《${item.title}》！可至「完食」分頁評級或生成 IG 分享圖`, 'success');
+        } else {
+          item.status = 'watching';
+          item.updatedAt = new Date().toISOString();
+          saveItems();
+          render();
+          showToast(`已將《${item.title}》移回「進行中」`);
+        }
+      });
+
+      /* ========================================
+         Yuc's Anime List + AniList Integration
+      ======================================== */
+      async function fetchYucSeasonSlugs() {
+        if (state.yucSeasonsAvailable.length > 0) return state.yucSeasonsAvailable;
+        const res = await fetch('https://yuc.wiki/');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+        const matches = html.match(/href="\/(\d{6})\/?"/g) || [];
+        const unique = Array.from(new Set(matches.map((m) => m.match(/(\d{6})/)[1])));
+        unique.sort((a, b) => b.localeCompare(a));
+        state.yucSeasonsAvailable = unique;
+        return unique;
+      }
+
+      function parseYucSeasonHtml(html, slug) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const seasonText = slugToSeasonText(slug);
+        const results = [];
+        const cnNodes = doc.querySelectorAll('p[class^="title_cn"]');
+
+        cnNodes.forEach((cnEl) => {
+          const td = cnEl.closest('td');
+          const table = cnEl.closest('table');
+          if (!td || !table) return;
+          const jpEl = td.querySelector('p[class^="title_jp"]');
+          const tableContainer = table.parentElement;
+          const imgContainer = tableContainer ? tableContainer.previousElementSibling : null;
+          const imgEl = imgContainer ? imgContainer.querySelector('img') : null;
+
+          const cnTitle = cnEl.textContent.replace(/\s+/g, ' ').trim();
+          const jpTitle = jpEl ? jpEl.textContent.replace(/\s+/g, ' ').trim() : '';
+          const rawImg = imgEl ? (imgEl.getAttribute('data-src') || imgEl.getAttribute('src') || '') : '';
+          const cover = upgradeImageUrl(rawImg);
+
+          const broadcastEl = table.querySelector('p[class^="broadcast"]');
+          const broadcastDay = broadcastEl ? parseBroadcastWeekday(broadcastEl.textContent) : '';
+
+          if (!cnTitle && !jpTitle) return;
+          results.push({
+            source: 'yuc',
+            slug,
+            season: seasonText,
+            cnTitle,
+            jpTitle,
+            cover,
+            broadcastDay,
+            searchKey: normalizeText(`${cnTitle} ${jpTitle} ${seasonText}`)
+          });
+        });
+
+        return results;
+      }
+
+      function loadYucFromLocalCache() {
+        try {
+          const raw = localStorage.getItem(YUC_CACHE_KEY);
+          if (!raw) return false;
+          const cached = JSON.parse(raw);
+          if (!cached || !Array.isArray(cached.entries) || Date.now() - cached.savedAt > YUC_CACHE_TTL_MS) {
+            return false;
+          }
+          state.yucEntries = cached.entries;
+          state.yucLoadedSlugs = new Set(cached.slugs || []);
+          state.yucAllLoaded = Boolean(cached.allLoaded);
+          return state.yucEntries.length > 0;
+        } catch {
+          return false;
+        }
+      }
+
+      function saveYucToLocalCache() {
+        try {
+          localStorage.setItem(YUC_CACHE_KEY, JSON.stringify({
+            savedAt: Date.now(),
+            slugs: Array.from(state.yucLoadedSlugs),
+            allLoaded: state.yucAllLoaded,
+            entries: state.yucEntries
+          }));
+        } catch {
+          // Ignore quota errors for optional cache
+        }
+      }
+
+      async function ensureYucIndexLoaded(loadAll = false) {
+        if (!loadAll && state.yucEntries.length > 0) return;
+        if (loadAll && state.yucAllLoaded) return;
+
+        if (!loadAll && loadYucFromLocalCache()) {
+          if (state.yucAllLoaded) {
+            dom.btnLoadAllYuc.textContent = `已載入全部 ${state.yucLoadedSlugs.size} 季`;
+            dom.btnLoadAllYuc.disabled = true;
+          }
+          return;
+        }
+
+        state.yucLoading = true;
+        dom.yucSearchStatus.textContent = loadAll
+          ? '正在從 Yuc\'s Anime List 載入 2019–2027 全部季度新番目錄…'
+          : '正在從 Yuc\'s Anime List 載入近 3 年新番目錄（首次載入約需 1~2 秒）…';
+
+        try {
+          const allSlugs = await fetchYucSeasonSlugs();
+          const targetSlugs = loadAll ? allSlugs : allSlugs.slice(0, 13);
+          const pendingSlugs = targetSlugs.filter((s) => !state.yucLoadedSlugs.has(s));
+
+          // Fetch in polite batches of 5
+          for (let i = 0; i < pendingSlugs.length; i += 5) {
+            const batch = pendingSlugs.slice(i, i + 5);
+            const settled = await Promise.allSettled(batch.map(async (slug) => {
+              const res = await fetch(`https://yuc.wiki/${slug}/`);
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              const html = await res.text();
+              return { slug, items: parseYucSeasonHtml(html, slug) };
+            }));
+
+            for (const s of settled) {
+              if (s.status === 'fulfilled') {
+                state.yucLoadedSlugs.add(s.value.slug);
+                state.yucEntries.push(...s.value.items);
+              }
+            }
+          }
+
+          if (loadAll) {
+            state.yucAllLoaded = true;
+            dom.btnLoadAllYuc.textContent = `已載入全部 ${state.yucLoadedSlugs.size} 季`;
+            dom.btnLoadAllYuc.disabled = true;
+          }
+          saveYucToLocalCache();
+          dom.yucSearchStatus.textContent = `已就緒：收錄 Yuc's Anime List 共 ${state.yucEntries.length} 部動畫（${state.yucLoadedSlugs.size} 個季度）。`;
+        } catch (err) {
+          console.error('Yuc load error:', err);
+          dom.yucSearchStatus.textContent = '無法連線至 Yuc\'s Anime List，將改用 AniList 搜尋。';
+        } finally {
+          state.yucLoading = false;
+        }
+      }
+
+      async function queryAniListGraphQL(query, variables = {}) {
+        const res = await fetch(ANILIST_ENDPOINT, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ query, variables })
+        });
+        if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.errors) throw new Error(json.errors[0]?.message || 'AniList GraphQL Error');
+        return json.data;
+      }
+
+      async function searchAniListByText(keyword, limit = 8) {
+        const query = `
+          query ($search: String, $perPage: Int) {
+            Page(perPage: $perPage) {
+              media(search: $search, type: ANIME, sort: SEARCH_MATCH) {
+                id
+                title { native romaji english }
+                episodes
+                status
+                season
+                seasonYear
+                nextAiringEpisode { episode airingAt }
+                coverImage { extraLarge large }
+              }
+            }
+          }
+        `;
+        const data = await queryAniListGraphQL(query, { search: keyword, perPage: limit });
+        return data?.Page?.media || [];
+      }
+
+      function extractLatestEpisodeFromAniList(media) {
+        if (!media) return 0;
+        if (media.nextAiringEpisode && typeof media.nextAiringEpisode.episode === 'number') {
+          return Math.max(0, media.nextAiringEpisode.episode - 1);
+        }
+        if (media.status === 'FINISHED' && typeof media.episodes === 'number') {
+          return media.episodes;
+        }
+        if (typeof media.episodes === 'number') {
+          return media.episodes;
+        }
+        return 0;
+      }
+
+      function formatAniListSeason(media) {
+        if (!media || !media.seasonYear) return '';
+        const suffix = ANILIST_SEASON_TO_TEXT[media.season] || '';
+        return suffix ? `${media.seasonYear} ${suffix}` : `${media.seasonYear}`;
+      }
+
+      /**
+       * Match a Yuc's Anime List entry to its exact AniList media record
+       */
+      async function matchYucEntryToAniList(entry) {
+        const yucYear = entry.slug ? parseInt(entry.slug.slice(0, 4), 10) : null;
+        const yucMonth = entry.slug ? entry.slug.slice(4, 6) : '';
+        const yucAniSeason = SEASON_MAP[yucMonth]?.anilist || null;
+
+        const searchTerms = [];
+        if (entry.jpTitle) {
+          searchTerms.push(entry.jpTitle);
+          // Fallback cleaned JP title (remove 第2期 / Part.2 etc. if full string fails)
+          const cleaned = entry.jpTitle.replace(/\s*(第\d+[期クール]+|Season\s*\d+|Part\.?\s*\d+|2nd\s*Season|3rd\s*Season).*$/i, '').trim();
+          if (cleaned && cleaned !== entry.jpTitle) searchTerms.push(cleaned);
+        }
+        if (entry.cnTitle) searchTerms.push(entry.cnTitle);
+
+        let candidates = [];
+        for (const term of searchTerms) {
+          try {
+            candidates = await searchAniListByText(term, 10);
+            if (candidates.length > 0) break;
+          } catch {
+            // Try next term
+          }
+        }
+
+        if (candidates.length === 0) return null;
+
+        // Score candidates: strongly prefer matching year & season, plus native title similarity
+        const normJp = normalizeText(entry.jpTitle);
+        let best = candidates[0];
+        let bestScore = -1;
+
+        for (const m of candidates) {
+          let score = 0;
+          if (yucYear && m.seasonYear === yucYear) score += 50;
+          else if (yucYear && m.seasonYear && Math.abs(m.seasonYear - yucYear) === 1) score += 10;
+
+          if (yucAniSeason && m.season === yucAniSeason) score += 25;
+
+          const normNative = normalizeText(m.title?.native || '');
+          if (normJp && normNative) {
+            if (normNative === normJp) score += 60;
+            else if (normNative.includes(normJp) || normJp.includes(normNative)) score += 30;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = m;
+          }
+        }
+
+        return best;
+      }
+
+      async function performModalSearch() {
+        const rawQuery = dom.yucSearchInput.value.trim();
+        if (!rawQuery) {
+          dom.yucResultsList.classList.remove('visible');
+          dom.yucResultsList.innerHTML = '';
+          dom.yucSearchStatus.textContent = '請輸入動畫中文或日文關鍵字。';
+          return;
+        }
+
+        await ensureYucIndexLoaded(false);
+
+        const normQ = normalizeText(rawQuery);
+        const yucMatches = state.yucEntries
+          .filter((item) => item.searchKey.includes(normQ))
+          .slice(0, 20);
+
+        let combined = yucMatches.map((item) => ({ ...item }));
+
+        // If Yuc has fewer than 3 matches (e.g., older anime or English query), supplement from AniList
+        if (combined.length < 3) {
+          dom.yucSearchStatus.textContent = `Yuc's Anime List 找到 ${combined.length} 筆，正在補充 AniList 搜尋結果…`;
+          try {
+            const aniListHits = await searchAniListByText(rawQuery, 6);
+            for (const m of aniListHits) {
+              combined.push({
+                source: 'anilist',
+                cnTitle: m.title?.native || m.title?.romaji || m.title?.english || '',
+                jpTitle: m.title?.native || m.title?.romaji || '',
+                season: formatAniListSeason(m),
+                cover: m.coverImage?.extraLarge || m.coverImage?.large || '',
+                anilistMedia: m
+              });
+            }
+          } catch (err) {
+            console.warn('AniList fallback search failed:', err);
+          }
+        }
+
+        if (combined.length === 0) {
+          dom.yucResultsList.classList.remove('visible');
+          dom.yucResultsList.innerHTML = '';
+          dom.yucSearchStatus.textContent = state.yucAllLoaded
+            ? `找不到與「${rawQuery}」相關的動畫，可嘗試縮短關鍵字或直接手動填寫下方欄位。`
+            : `近 3 年 Yuc's Anime List 找不到「${rawQuery}」，可點擊右上「載入全部歷史季度」再搜尋。`;
+          return;
+        }
+
+        dom.yucSearchStatus.textContent = `找到 ${combined.length} 筆結果，點擊任一作品自動帶入資料與最新集數：`;
+        dom.yucResultsList.innerHTML = combined.map((entry, idx) => `
+          <button type="button" class="yuc-result-item" data-result-index="${idx}">
+            <img class="yuc-result-thumb" src="${escapeHtml(entry.cover)}" alt="" referrerPolicy="no-referrer" onerror="this.style.visibility='hidden'" />
+            <div class="yuc-result-info">
+              <div class="yuc-result-cn">${escapeHtml(entry.cnTitle)}</div>
+              <div class="yuc-result-jp">${escapeHtml(entry.jpTitle)}</div>
+              <div class="yuc-result-meta">
+                <span class="source-tag ${entry.source === 'yuc' ? 'source-tag-yuc' : 'source-tag-anilist'}">
+                  ${entry.source === 'yuc' ? "Yuc's Anime List" : 'AniList'}
+                </span>
+                <span>${escapeHtml(entry.season || '季度未知')}</span>
+              </div>
+            </div>
+          </button>
+        `).join('');
+        dom.yucResultsList.classList.add('visible');
+        dom.yucResultsList._results = combined;
+      }
+
+      async function handleSelectSearchResult(entry) {
+        dom.yucResultsList.classList.remove('visible');
+
+        // Fill immediate Yuc fields
+        dom.fieldTitle.value = entry.cnTitle || entry.jpTitle || '';
+        dom.fieldJpTitle.value = entry.jpTitle || '';
+        if (entry.season) dom.fieldSeason.value = entry.season;
+        dom.fieldAiringDay.value = entry.broadcastDay || '';
+        if (entry.cover) {
+          dom.fieldCover.value = entry.cover;
+          updateFormCoverPreview(entry.cover);
+        }
+
+        state.pendingYucCover = entry.source === 'yuc' ? (entry.cover || '') : '';
+        state.pendingAnilistCover = '';
+        dom.btnSwitchAnilistCover.style.display = 'none';
+
+        // Match or use AniList data for ID, total episodes, latest aired episode, and airingAt weekday
+        let media = entry.anilistMedia || null;
+        if (!media) {
+          dom.yucSearchStatus.textContent = `已帶入《${entry.cnTitle}》，正在查詢 AniList 最新集數、更新日與 ID…`;
+          try {
+            media = await matchYucEntryToAniList(entry);
+          } catch (err) {
+            console.warn('AniList match error:', err);
+          }
+        }
+
+        if (media) {
+          const latest = extractLatestEpisodeFromAniList(media);
+          const total = typeof media.episodes === 'number' ? media.episodes : 0;
+          const aniCover = media.coverImage?.extraLarge || media.coverImage?.large || '';
+          const airingDayFromAniList = media.nextAiringEpisode?.airingAt
+            ? airingAtToWeekday(media.nextAiringEpisode.airingAt)
+            : '';
+
+          dom.fieldAnilistId.value = media.id || '';
+          dom.fieldTotal.value = total;
+          dom.fieldLatest.value = latest;
+
+          if (airingDayFromAniList) {
+            dom.fieldAiringDay.value = airingDayFromAniList;
+          }
+
+          if (!dom.fieldSeason.value) {
+            dom.fieldSeason.value = formatAniListSeason(media);
+          }
+
+          if (aniCover) {
+            state.pendingAnilistCover = aniCover;
+            if (!dom.fieldCover.value) {
+              dom.fieldCover.value = aniCover;
+              updateFormCoverPreview(aniCover);
+            } else if (state.pendingYucCover && aniCover !== state.pendingYucCover) {
+              dom.btnSwitchAnilistCover.style.display = 'block';
+              dom.btnSwitchAnilistCover.textContent = '改用 AniList 海報';
+            }
+          }
+
+          const resolvedDay = dom.fieldAiringDay.value;
+          const dayNote = resolvedDay ? ` · 每${resolvedDay}更新` : '';
+          const airingLabel = media.nextAiringEpisode
+            ? `連載中 · 最新第 ${latest} 話${dayNote}`
+            : (media.status === 'FINISHED' ? `已完結 · 共 ${total || latest} 話` : `總集數 ${total || '未定'}${dayNote}`);
+          dom.yucSearchStatus.textContent = `✓ 已自動帶入《${dom.fieldTitle.value}》（AniList ID #${media.id} · ${airingLabel}）`;
+        } else {
+          const dayNote = dom.fieldAiringDay.value ? ` · 每${dom.fieldAiringDay.value}更新` : '';
+          dom.yucSearchStatus.textContent = `✓ 已從 Yuc's Anime List 帶入《${dom.fieldTitle.value}》${dayNote}（未在 AniList 自動比對到 ID，可手動補填）。`;
+        }
+      }
+
+      /* ========================================
+         Batch Sync Latest Episodes via AniList
+      ======================================== */
+      async function syncWatchingEpisodes() {
+        if (state.isSyncing) return;
+
+        const targets = state.items.filter((i) => i.status === 'watching' && Number(i.anilistId) > 0);
+        if (targets.length === 0) {
+          showToast('目前沒有含 AniList ID 的「進行中」動畫可供同步', 'info');
+          return;
+        }
+
+        state.isSyncing = true;
+        dom.btnSyncEpisodes.disabled = true;
+        dom.syncIcon.classList.add('is-spinning');
+
+        try {
+          const idList = Array.from(new Set(targets.map((i) => Number(i.anilistId))));
+          const mediaById = new Map();
+
+          // Chunk requests in batches of 50 (AniList Page limit)
+          for (let i = 0; i < idList.length; i += 50) {
+            const chunk = idList.slice(i, i + 50);
+            const query = `
+              query ($ids: [Int]) {
+                Page(perPage: 50) {
+                  media(id_in: $ids, type: ANIME) {
+                    id
+                    episodes
+                    status
+                    nextAiringEpisode { episode airingAt }
+                  }
+                }
+              }
+            `;
+            const data = await queryAniListGraphQL(query, { ids: chunk });
+            const mediaList = data?.Page?.media || [];
+            for (const m of mediaList) {
+              mediaById.set(m.id, m);
+            }
+          }
+
+          let updatedCount = 0;
+          for (const item of targets) {
+            const media = mediaById.get(Number(item.anilistId));
+            if (!media) continue;
+            const newLatest = extractLatestEpisodeFromAniList(media);
+            const newTotal = typeof media.episodes === 'number' && media.episodes > 0 ? media.episodes : item.totalEpisodes;
+            const newDay = media.nextAiringEpisode?.airingAt
+              ? airingAtToWeekday(media.nextAiringEpisode.airingAt)
+              : item.airingDay;
+
+            if (newLatest !== item.latestEpisode || newTotal !== item.totalEpisodes || (newDay && newDay !== item.airingDay)) {
+              item.latestEpisode = newLatest;
+              item.totalEpisodes = newTotal;
+              if (newDay) item.airingDay = newDay;
+              item.updatedAt = new Date().toISOString();
+              updatedCount++;
+            }
+          }
+
+          saveItems();
+          render();
+          showToast(`同步完成：已查詢 ${targets.length} 部進行中動畫，更新 ${updatedCount} 部集數／更新日`, 'success');
+        } catch (err) {
+          console.error('Batch AniList sync failed:', err);
+          showToast(`同步失敗：${err.message || '請稍後再試'}`, 'error');
+        } finally {
+          state.isSyncing = false;
+          dom.btnSyncEpisodes.disabled = false;
+          dom.syncIcon.classList.remove('is-spinning');
+        }
+      }
+
+      /* ========================================
+         Add / Edit Modal Logic
+      ======================================== */
+      function updateFormCoverPreview(url) {
+        const clean = upgradeImageUrl(url);
+        if (!clean) {
+          dom.formCoverPreview.innerHTML = '<span>封面預覽<br/>4 : 5</span>';
+          return;
+        }
+        dom.formCoverPreview.innerHTML = `<img src="${escapeHtml(clean)}" alt="封面預覽" referrerPolicy="no-referrer" onerror="this.parentElement.innerHTML='<span>圖片載入失敗</span>'" />`;
+      }
+
+      function openAnimeModal(item = null, defaultStatus = 'watching') {
+        dom.animeForm.reset();
+        dom.yucSearchInput.value = '';
+        dom.yucResultsList.classList.remove('visible');
+        dom.yucResultsList.innerHTML = '';
+        state.pendingAnilistCover = '';
+        state.pendingYucCover = '';
+        dom.btnSwitchAnilistCover.style.display = 'none';
+
+        if (item) {
+          dom.animeModalTitle.textContent = '編輯追番紀錄';
+          dom.fieldId.value = item.id;
+          dom.fieldTitle.value = item.title;
+          dom.fieldJpTitle.value = item.jpTitle || '';
+          dom.fieldSeason.value = item.season || '';
+          dom.fieldStatus.value = item.status;
+          dom.fieldWatched.value = item.watchedEpisodes;
+          dom.fieldLatest.value = item.latestEpisode;
+          dom.fieldTotal.value = item.totalEpisodes;
+          dom.fieldRating.value = item.rating || '';
+          dom.fieldAnilistId.value = item.anilistId || '';
+          dom.fieldCover.value = item.cover || '';
+          dom.fieldAiringDay.value = item.airingDay || '';
+          dom.fieldLastWatched.value = item.lastWatchedDate || '';
+          dom.fieldNote.value = item.note || '';
+          updateFormCoverPreview(item.cover);
+          dom.yucSearchStatus.textContent = '可重新搜尋 Yuc\'s Anime List 以更新封面、季度、更新日或 AniList ID。';
+        } else {
+          dom.animeModalTitle.textContent = '新建追番紀錄';
+          dom.fieldId.value = '';
+          dom.fieldStatus.value = ['watching', 'completed', 'plan'].includes(defaultStatus) ? defaultStatus : 'watching';
+          dom.fieldWatched.value = 0;
+          dom.fieldLatest.value = 0;
+          dom.fieldTotal.value = 12;
+          dom.fieldAiringDay.value = '';
+          dom.fieldLastWatched.value = todayString();
+          updateFormCoverPreview('');
+          dom.yucSearchStatus.textContent = '輸入關鍵字後按 Enter 或點擊搜尋；點擊結果即自動帶入 Yuc\'s Anime List 與 AniList 集數及更新日資訊。';
+        }
+
+        dom.animeModal.classList.add('open');
+        setTimeout(() => dom.yucSearchInput.focus(), 60);
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.remove('open');
+      }
+
+      dom.animeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = dom.fieldTitle.value.trim();
+        if (!title) {
+          showToast('請填寫動畫標題', 'error');
+          return;
+        }
+
+        const existingId = dom.fieldId.value;
+        const status = dom.fieldStatus.value;
+        let watched = Math.max(0, parseInt(dom.fieldWatched.value, 10) || 0);
+        let latest = Math.max(0, parseInt(dom.fieldLatest.value, 10) || 0);
+        const total = Math.max(0, parseInt(dom.fieldTotal.value, 10) || 0);
+
+        if (status === 'completed' && total > 0 && watched === 0) {
+          watched = total;
+        }
+        if (status === 'completed' && latest < watched) {
+          latest = watched;
+        }
+
+        const nowIso = new Date().toISOString();
+        const payload = sanitizeAnimeItem({
+          id: existingId || generateId(),
+          title,
+          jpTitle: dom.fieldJpTitle.value.trim(),
+          season: dom.fieldSeason.value.trim(),
+          airingDay: dom.fieldAiringDay.value,
+          status,
+          watchedEpisodes: watched,
+          latestEpisode: latest,
+          totalEpisodes: total,
+          rating: dom.fieldRating.value,
+          anilistId: dom.fieldAnilistId.value ? parseInt(dom.fieldAnilistId.value, 10) : null,
+          cover: dom.fieldCover.value.trim(),
+          lastWatchedDate: dom.fieldLastWatched.value || (watched > 0 ? todayString() : ''),
+          note: dom.fieldNote.value.trim(),
+          createdAt: existingId
+            ? (state.items.find((x) => x.id === existingId)?.createdAt || nowIso)
+            : nowIso,
+          updatedAt: nowIso
+        });
+        delete state.deletedIds[payload.id];
+
+        if (existingId) {
+          const idx = state.items.findIndex((x) => x.id === existingId);
+          if (idx !== -1) state.items[idx] = payload;
+          showToast(`已更新《${payload.title}》`, 'success');
+        } else {
+          state.items.unshift(payload);
+          if (state.activeTab !== 'overview' && state.activeTab !== payload.status) {
+            state.activeTab = payload.status;
+          }
+          showToast(`已新增《${payload.title}》至「${STATUS_LABELS[payload.status]}」`, 'success');
+        }
+
+        saveItems();
+        closeModal(dom.animeModal);
+        render();
+      });
+
+      /* ========================================
+         IG Share Image Generator (HTML5 Canvas)
+      ======================================== */
+      const RATING_CANVAS_STYLES = {
+        '神作': { bg: '#FDE8EE', border: '#E11D48', text: '#BE123C', darkBg: '#4C1026', darkBorder: '#FB7185', darkText: '#FFE4EC' },
+        '好睇': { bg: '#DCFCE7', border: '#2E7D5B', text: '#166534', darkBg: '#123A2B', darkBorder: '#4ADE80', darkText: '#BBF7D0' },
+        '一般': { bg: '#ECEEEB', border: '#7B827D', text: '#3F4541', darkBg: '#2A2F2C', darkBorder: '#9CA3AF', darkText: '#E5E7EB' },
+        'SHIT': { bg: '#F5EDD6', border: '#C9A23F', text: '#8A6914', darkBg: '#3D3010', darkBorder: '#DFBA54', darkText: '#F8E8B5' },
+        '另類享受': { bg: '#F3E8FF', border: '#7C3AED', text: '#5B21B6', darkBg: '#321B4D', darkBorder: '#C084FC', darkText: '#E9D5FF' }
+      };
+
+      const SHARE_THEMES = {
+        washi: {
+          dark: false,
+          bgStops: ['#F7F5EE', '#EBE5D8'],
+          ambientAlpha: 0.10,
+          frameStroke: 'rgba(43, 84, 126, 0.16)',
+          posterBg: '#FFFFFF',
+          posterBorder: 'rgba(255, 255, 255, 0.85)',
+          posterShadow: 'rgba(31, 35, 33, 0.18)',
+          titleColor: '#1B1F1D',
+          subColor: '#7A807C',
+          noteBg: 'rgba(255, 255, 255, 0.74)',
+          noteBorder: '#E2DDD2',
+          noteText: '#4E5450'
+        },
+        sumi: {
+          dark: true,
+          bgStops: ['#14171A', '#22272B'],
+          ambientAlpha: 0.24,
+          frameStroke: 'rgba(255, 255, 255, 0.13)',
+          posterBg: '#2B3033',
+          posterBorder: 'rgba(255, 255, 255, 0.18)',
+          posterShadow: 'rgba(0, 0, 0, 0.56)',
+          titleColor: '#F9F8F4',
+          subColor: '#9EA4A0',
+          noteBg: 'rgba(255, 255, 255, 0.06)',
+          noteBorder: 'rgba(255, 255, 255, 0.12)',
+          noteText: '#D5D8D5'
+        },
+        sakura: {
+          dark: false,
+          bgStops: ['#FFF6F8', '#F6E1E8'],
+          ambientAlpha: 0.11,
+          frameStroke: 'rgba(200, 30, 74, 0.18)',
+          posterBg: '#FFFFFF',
+          posterBorder: 'rgba(255, 255, 255, 0.92)',
+          posterShadow: 'rgba(130, 40, 68, 0.16)',
+          titleColor: '#3B1E29',
+          subColor: '#956D7B',
+          noteBg: 'rgba(255, 255, 255, 0.78)',
+          noteBorder: '#F2CEDB',
+          noteText: '#5F3B48'
+        },
+        aizome: {
+          dark: true,
+          bgStops: ['#122236', '#1F3A5C'],
+          ambientAlpha: 0.20,
+          frameStroke: 'rgba(228, 200, 140, 0.28)',
+          posterBg: '#192F4A',
+          posterBorder: 'rgba(228, 200, 140, 0.35)',
+          posterShadow: 'rgba(5, 12, 24, 0.54)',
+          titleColor: '#F8FAFC',
+          subColor: '#A7BDD6',
+          noteBg: 'rgba(255, 255, 255, 0.07)',
+          noteBorder: 'rgba(228, 200, 140, 0.24)',
+          noteText: '#DCE6F2'
+        },
+        poster: {
+          dark: true,
+          fullBleed: true
+        }
+      };
+
+      async function loadImageForCanvas(url) {
+        if (!url) return null;
+        const cleanUrl = upgradeImageUrl(url);
+        const sep = cleanUrl.includes('?') ? '&' : '?';
+        // Cache-busted URL bypasses any non-CORS <img> cache entry in Chromium/Safari
+        const candidates = [
+          `${cleanUrl}${sep}_cors=${Date.now()}`,
+          cleanUrl
+        ];
+
+        for (const targetUrl of candidates) {
+          try {
+            const res = await fetch(targetUrl, {
+              mode: 'cors',
+              cache: 'no-store',
+              referrerPolicy: 'no-referrer'
+            });
+            if (!res.ok) continue;
+            const blob = await res.blob();
+            const objectUrl = URL.createObjectURL(blob);
+            const loaded = await new Promise((resolve, reject) => {
+              const img = new Image();
+              img.onload = () => {
+                URL.revokeObjectURL(objectUrl);
+                resolve(img);
+              };
+              img.onerror = (err) => {
+                URL.revokeObjectURL(objectUrl);
+                reject(err);
+              };
+              img.src = objectUrl;
+            });
+            if (loaded) return loaded;
+          } catch {
+            // Try next candidate
+          }
+        }
+        return null;
+      }
+
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function drawCoverImage(ctx, img, x, y, w, h, radius) {
+        ctx.save();
+        drawRoundedRect(ctx, x, y, w, h, radius);
+        ctx.clip();
+
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (imgRatio > boxRatio) {
+          sw = img.height * boxRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / boxRatio;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        ctx.restore();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth, maxLines) {
+        const chars = Array.from(String(text || ''));
+        const lines = [];
+        let current = '';
+
+        for (const ch of chars) {
+          if (ch === '\n') {
+            lines.push(current);
+            current = '';
+            if (lines.length >= maxLines) break;
+            continue;
+          }
+          const test = current + ch;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            lines.push(current);
+            current = ch;
+            if (lines.length >= maxLines) break;
+          } else {
+            current = test;
+          }
+        }
+        if (current && lines.length < maxLines) {
+          lines.push(current);
+        }
+        // Ellipsis if truncated
+        const joinedLen = lines.join('').length;
+        if (joinedLen < chars.filter((c) => c !== '\n').length && lines.length > 0) {
+          lines[lines.length - 1] = lines[lines.length - 1].slice(0, -1) + '…';
+        }
+        return lines;
+      }
+
+      async function renderShareCard() {
+        const item = state.items.find((x) => x.id === state.shareItemId);
+        if (!item) return;
+
+        const isStory = state.shareRatio === 'story';
+        const theme = SHARE_THEMES[state.shareTheme] || SHARE_THEMES.washi;
+        const isDark = Boolean(theme.dark);
+        const W = 1080;
+        const H = isStory ? 1920 : 1350;
+
+        const canvas = dom.shareCanvas;
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        dom.shareStatusHint.textContent = '正在繪製高解析度分享圖…';
+
+        // Load cover image
+        const img = await loadImageForCanvas(item.cover);
+
+        const badgeLabel = item.rating ? formatRatingLabel(item.rating) : '✓ 已完食';
+        const rStyle = RATING_CANVAS_STYLES[item.rating] || {
+          bg: '#E7F4EE', border: '#2E7D5B', text: '#2E7D5B',
+          darkBg: '#123A2B', darkBorder: '#4ADE80', darkText: '#BBF7D0'
+        };
+
+        if (theme.fullBleed) {
+          // ========================================
+          // Full-bleed Cinematic Poster Layout
+          // ========================================
+          ctx.fillStyle = '#121518';
+          ctx.fillRect(0, 0, W, H);
+
+          if (img) {
+            drawCoverImage(ctx, img, 0, 0, W, H, 0);
+          } else {
+            const fallbackGrad = ctx.createLinearGradient(0, 0, W, H);
+            fallbackGrad.addColorStop(0, '#1D2430');
+            fallbackGrad.addColorStop(1, '#101318');
+            ctx.fillStyle = fallbackGrad;
+            ctx.fillRect(0, 0, W, H);
+          }
+
+          // Smooth bottom cinematic vignette gradient
+          const vig = ctx.createLinearGradient(0, H * 0.36, 0, H);
+          vig.addColorStop(0, 'rgba(12, 14, 18, 0)');
+          vig.addColorStop(0.45, 'rgba(12, 14, 18, 0.56)');
+          vig.addColorStop(0.75, 'rgba(12, 14, 18, 0.88)');
+          vig.addColorStop(1, 'rgba(12, 14, 18, 0.96)');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle film frame border
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          ctx.lineWidth = 2;
+          drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 24);
+          ctx.stroke();
+          ctx.restore();
+
+          // Calculate bottom-aligned content stack cleanly
+          ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
+          const titleLines = wrapCanvasText(ctx, item.title, W - 160, 2);
+          const titleLineHeight = isStory ? 76 : 68;
+          const hasJp = Boolean(item.jpTitle && item.jpTitle !== item.title);
+
+          ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
+          const noteLines = (state.shareIncludeNote && item.note)
+            ? wrapCanvasText(ctx, `「${item.note}」`, W - 210, isStory ? 4 : 2)
+            : [];
+          const noteBoxH = noteLines.length > 0 ? noteLines.length * 40 + 36 : 0;
+
+          const showRating = Boolean(state.shareIncludeRating);
+
+          const totalStackH =
+            (showRating ? 70 + 30 : 0) +
+            titleLines.length * titleLineHeight +
+            (hasJp ? 46 : 0) +
+            (noteBoxH > 0 ? 28 + noteBoxH : 0);
+
+          let cursorY = H - (isStory ? 120 : 92) - totalStackH;
+
+          // Rating Pill (optional)
+          if (showRating) {
+            ctx.save();
+            ctx.font = '700 36px "Noto Sans TC", "Noto Sans JP", sans-serif';
+            const badgeW = Math.max(240, ctx.measureText(badgeLabel).width + 78);
+            const badgeH = 70;
+            const badgeX = (W - badgeW) / 2;
+
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = rStyle.darkBg;
+            ctx.strokeStyle = rStyle.darkBorder;
+            ctx.lineWidth = 2.5;
+            drawRoundedRect(ctx, badgeX, cursorY, badgeW, badgeH, 35);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = rStyle.darkText;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeLabel, W / 2, cursorY + badgeH / 2 + 1);
+            ctx.restore();
+
+            cursorY += badgeH + 30;
+          }
+
+          // Title
+          ctx.save();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+          ctx.shadowBlur = 16;
+          titleLines.forEach((line, idx) => {
+            ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
+          });
+          ctx.restore();
+
+          cursorY += titleLines.length * titleLineHeight + 12;
+
+          if (hasJp) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(230, 234, 240, 0.78)';
+            ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
+            ctx.fillText(jpLines[0], W / 2, cursorY);
+            ctx.restore();
+            cursorY += 42;
+          }
+
+          if (noteLines.length > 0) {
+            cursorY += 20;
+            ctx.save();
+            const boxX = 92;
+            const boxW = W - 184;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+            ctx.lineWidth = 1.5;
+            drawRoundedRect(ctx, boxX, cursorY, boxW, noteBoxH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(245, 247, 250, 0.92)';
+            ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            noteLines.forEach((line, idx) => {
+              ctx.fillText(line, W / 2, cursorY + 18 + idx * 40);
+            });
+            ctx.restore();
+          }
+        } else {
+          // ========================================
+          // Framed Editorial Layouts (washi / sumi / sakura / aizome)
+          // No 4-corner metadata — pure Cover + optional Rating + Title (+ optional Note)
+          // ========================================
+          const grad = ctx.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, theme.bgStops[0]);
+          grad.addColorStop(1, theme.bgStops[1]);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle blurred ambient poster glow
+          if (img) {
+            ctx.save();
+            ctx.globalAlpha = theme.ambientAlpha;
+            ctx.filter = 'blur(46px)';
+            drawCoverImage(ctx, img, -60, -60, W + 120, H * 0.68, 0);
+            ctx.restore();
+          }
+
+          // Clean editorial hairline frame
+          const pad = 52;
+          ctx.save();
+          ctx.strokeStyle = theme.frameStroke;
+          ctx.lineWidth = 2;
+          drawRoundedRect(ctx, pad, pad, W - pad * 2, H - pad * 2, 28);
+          ctx.stroke();
+          ctx.restore();
+
+          // Measure text blocks first to vertically center the whole composition gracefully
+          const showRating = Boolean(state.shareIncludeRating);
+          const hasJp = Boolean(item.jpTitle && item.jpTitle !== item.title);
+          ctx.font = `700 ${isStory ? 56 : 50}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
+          const titleLines = wrapCanvasText(ctx, item.title, W - 180, 2);
+          const titleLineHeight = isStory ? 72 : 64;
+
+          ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
+          const noteLines = (state.shareIncludeNote && item.note)
+            ? wrapCanvasText(ctx, `「${item.note}」`, W - 240, isStory ? 4 : 2)
+            : [];
+          const noteBoxH = noteLines.length > 0 ? noteLines.length * 40 + 38 : 0;
+
+          const posterW = isStory ? 700 : 570;
+          const posterH = Math.round(posterW * 1.25);
+
+          const contentH =
+            posterH +
+            (showRating ? (isStory ? 66 : 48) + 68 + (isStory ? 42 : 32) : (isStory ? 68 : 52)) +
+            titleLines.length * titleLineHeight +
+            (hasJp ? 46 : 0) +
+            (noteBoxH > 0 ? (isStory ? 34 : 22) + noteBoxH : 0);
+
+          const startY = Math.max(92, Math.round((H - contentH) / 2));
+          const posterX = Math.round((W - posterW) / 2);
+          const posterY = startY;
+
+          // 1. Centered 4:5 Poster with refined drop shadow
+          ctx.save();
+          ctx.shadowColor = theme.posterShadow;
+          ctx.shadowBlur = 46;
+          ctx.shadowOffsetY = 22;
+          ctx.fillStyle = theme.posterBg;
+          drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 24);
+          ctx.fill();
+          ctx.restore();
+
+          if (img) {
+            drawCoverImage(ctx, img, posterX, posterY, posterW, posterH, 24);
+          } else {
+            ctx.save();
+            ctx.fillStyle = isDark ? '#2C3135' : '#E6E1D6';
+            drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 24);
+            ctx.fill();
+            ctx.fillStyle = isDark ? '#9BA19D' : '#6A706C';
+            ctx.font = '600 32px "Shippori Mincho", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('COVER IMAGE', W / 2, posterY + posterH / 2);
+            ctx.restore();
+          }
+
+          // Thin hairline frame on poster
+          ctx.save();
+          ctx.strokeStyle = theme.posterBorder;
+          ctx.lineWidth = 3;
+          drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 24);
+          ctx.stroke();
+          ctx.restore();
+
+          // 2. Rating Badge (optional)
+          let cursorY = posterY + posterH + (showRating ? (isStory ? 66 : 48) : (isStory ? 68 : 52));
+          if (showRating) {
+            ctx.save();
+            ctx.font = '700 36px "Noto Sans TC", "Noto Sans JP", sans-serif';
+            const badgeW = Math.max(240, ctx.measureText(badgeLabel).width + 78);
+            const badgeH = 68;
+            const badgeX = (W - badgeW) / 2;
+
+            ctx.fillStyle = isDark ? rStyle.darkBg : rStyle.bg;
+            ctx.strokeStyle = isDark ? rStyle.darkBorder : rStyle.border;
+            ctx.lineWidth = 2.5;
+            drawRoundedRect(ctx, badgeX, cursorY, badgeW, badgeH, 34);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isDark ? rStyle.darkText : rStyle.text;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeLabel, W / 2, cursorY + badgeH / 2 + 1);
+            ctx.restore();
+
+            cursorY += badgeH + (isStory ? 42 : 32);
+          }
+
+          // 3. Anime Title
+          ctx.save();
+          ctx.fillStyle = theme.titleColor;
+          ctx.font = `700 ${isStory ? 56 : 50}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          titleLines.forEach((line, idx) => {
+            ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
+          });
+          ctx.restore();
+
+          cursorY += titleLines.length * titleLineHeight + 12;
+
+          // Japanese subtitle if available
+          if (hasJp) {
+            ctx.save();
+            ctx.fillStyle = theme.subColor;
+            ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
+            ctx.fillText(jpLines[0], W / 2, cursorY);
+            ctx.restore();
+            cursorY += 40;
+          }
+
+          // 4. Optional Note Box
+          if (noteLines.length > 0 && cursorY + noteBoxH < H - 72) {
+            cursorY += isStory ? 26 : 16;
+            ctx.save();
+            const boxX = 100;
+            const boxW = W - 200;
+            ctx.fillStyle = theme.noteBg;
+            ctx.strokeStyle = theme.noteBorder;
+            ctx.lineWidth = 1.5;
+            drawRoundedRect(ctx, boxX, cursorY, boxW, noteBoxH, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = theme.noteText;
+            ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            noteLines.forEach((line, idx) => {
+              ctx.fillText(line, W / 2, cursorY + 19 + idx * 40);
+            });
+            ctx.restore();
+          }
+        }
+
+        dom.shareStatusHint.textContent = img
+          ? `已生成 ${W} × ${H} 高解析度 PNG，可直接下載分享至 Instagram。`
+          : '已生成文字版分享圖（預覽沙盒或圖床跨網域限制；下載至本機雙擊開啟即可載入完整封面圖）。';
+      }
+
+      function openShareModal(item) {
+        state.shareItemId = item.id;
+        dom.shareModal.classList.add('open');
+        renderShareCard();
+      }
+
+      /* ========================================
+         Export / Import JSON Backup
+      ======================================== */
+      function exportBackupJson() {
+        const payload = {
+          app: 'Anime Tracker (追番紀錄)',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          items: state.items
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `anime-tracker-backup-${todayString()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`已匯出 ${state.items.length} 筆追番備份 JSON`, 'success');
+      }
+
+      function handleImportFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const incomingRaw = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
+            if (!incomingRaw) {
+              throw new Error('JSON 格式不符（找不到動畫陣列）');
+            }
+            const sanitized = incomingRaw.map(sanitizeAnimeItem);
+            const replaceAll = confirm(
+              `檔案內共有 ${sanitized.length} 筆動畫紀錄。\n\n按「確定」將【覆蓋】目前全部資料；\n按「取消」將【合併】加入現有資料（依 ID / 標題去重）。`
+            );
+
+            if (replaceAll) {
+              state.items = sanitized;
+            } else {
+              const map = new Map(state.items.map((x) => [x.id, x]));
+              for (const item of sanitized) {
+                map.set(item.id, item);
+              }
+              state.items = Array.from(map.values());
+            }
+
+            saveItems();
+            render();
+            showToast(`成功匯入 ${sanitized.length} 筆動畫資料`, 'success');
+          } catch (err) {
+            console.error('Import JSON error:', err);
+            showToast(`匯入失敗：${err.message}`, 'error');
+          } finally {
+            dom.importFileInput.value = '';
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      /* ========================================
+         Bind UI Events
+      ======================================== */
+      // Tabs
+      dom.tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          render();
+        });
+      });
+
+      // Global live search
+      dom.globalSearchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        dom.globalSearchClear.classList.toggle('visible', state.searchQuery.length > 0);
+        render();
+      });
+
+      dom.globalSearchClear.addEventListener('click', () => {
+        state.searchQuery = '';
+        dom.globalSearchInput.value = '';
+        dom.globalSearchClear.classList.remove('visible');
+        dom.globalSearchInput.focus();
+        render();
+      });
+
+      // Top action buttons
+      dom.btnSyncEpisodes.addEventListener('click', syncWatchingEpisodes);
+      dom.btnAddNew.addEventListener('click', () => openAnimeModal(null, state.activeTab === 'overview' ? 'watching' : state.activeTab));
+      dom.btnExportJson.addEventListener('click', exportBackupJson);
+      dom.btnImportJson.addEventListener('click', () => dom.importFileInput.click());
+      dom.importFileInput.addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));
+
+      // Yuc search inside modal
+      let yucDebounceTimer = null;
+      dom.yucSearchInput.addEventListener('input', () => {
+        clearTimeout(yucDebounceTimer);
+        if (!dom.yucSearchInput.value.trim()) {
+          dom.yucResultsList.classList.remove('visible');
+          return;
+        }
+        yucDebounceTimer = setTimeout(performModalSearch, 360);
+      });
+
+      dom.yucSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(yucDebounceTimer);
+          performModalSearch();
+        }
+      });
+
+      dom.btnYucSearch.addEventListener('click', () => {
+        clearTimeout(yucDebounceTimer);
+        performModalSearch();
+      });
+
+      dom.btnLoadAllYuc.addEventListener('click', async () => {
+        dom.btnLoadAllYuc.disabled = true;
+        dom.btnLoadAllYuc.textContent = '載入中…';
+        await ensureYucIndexLoaded(true);
+        if (dom.yucSearchInput.value.trim()) {
+          performModalSearch();
+        }
+      });
+
+      dom.yucResultsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-result-index]');
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.resultIndex, 10);
+        const list = dom.yucResultsList._results || [];
+        if (list[idx]) handleSelectSearchResult(list[idx]);
+      });
+
+      dom.fieldCover.addEventListener('input', (e) => {
+        updateFormCoverPreview(e.target.value);
+      });
+
+      dom.btnSwitchAnilistCover.addEventListener('click', () => {
+        if (!state.pendingAnilistCover || !state.pendingYucCover) return;
+        const usingAnilist = dom.fieldCover.value === state.pendingAnilistCover;
+        const nextUrl = usingAnilist ? state.pendingYucCover : state.pendingAnilistCover;
+        dom.fieldCover.value = nextUrl;
+        updateFormCoverPreview(nextUrl);
+        dom.btnSwitchAnilistCover.textContent = usingAnilist ? '改用 AniList 海報' : '改回 Yuc 封面';
+      });
+
+      // Share Modal controls
+      dom.shareRatioGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-ratio]');
+        if (!btn) return;
+        state.shareRatio = btn.dataset.ratio;
+        dom.shareRatioGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderShareCard();
+      });
+
+      dom.shareThemeGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        state.shareTheme = btn.dataset.theme;
+        dom.shareThemeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderShareCard();
+      });
+
+      dom.shareIncludeRating.addEventListener('change', (e) => {
+        state.shareIncludeRating = e.target.checked;
+        renderShareCard();
+      });
+
+      dom.shareIncludeNote.addEventListener('change', (e) => {
+        state.shareIncludeNote = e.target.checked;
+        renderShareCard();
+      });
+
+      dom.btnDownloadShare.addEventListener('click', () => {
+        const item = state.items.find((x) => x.id === state.shareItemId);
+        if (!item) return;
+        try {
+          const dataUrl = dom.shareCanvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          const safeTitle = item.title.replace(/[\\/:*?"<>|]/g, '_');
+          a.href = dataUrl;
+          a.download = `${safeTitle}_追番分享.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          showToast('已下載 IG 分享圖 PNG！', 'success');
+        } catch (err) {
+          console.error('Canvas export error:', err);
+          showToast('匯出失敗：封面圖受跨網域限制，請改用 Yuc 或 AniList 封面', 'error');
+        }
+      });
+
+      dom.btnCopyShare.addEventListener('click', () => {
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          showToast('此瀏覽器環境不支援直接複製圖片，請使用「下載 PNG 分享圖」', 'info');
+          return;
+        }
+        dom.shareCanvas.toBlob(async (blob) => {
+          if (!blob) {
+            showToast('無法建立圖片資料', 'error');
+            return;
+          }
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('已複製分享圖到剪貼簿，可直接貼上！', 'success');
+          } catch (err) {
+            console.error('Clipboard write error:', err);
+            showToast('無法寫入剪貼簿（本地檔案模式可能受限），請使用下載按鈕', 'info');
+          }
+        }, 'image/png');
+      });
+
+      /* ========================================
+         Cloud Sync Engine (GitHub Private Gist)
+      ======================================== */
+      let cloudPushTimer = null;
+      let cloudSyncInFlight = false;
+
+      function encodeBase64Url(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeBase64Url(b64) {
+        const padded = String(b64).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4);
+        const bin = atob(padded);
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+      }
+
+      function loadCloudConfig() {
+        try {
+          const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.cloud.token = String(parsed.token || '').trim();
+            state.cloud.gistId = String(parsed.gistId || '').trim();
+            state.cloud.autoSync = parsed.autoSync !== false;
+            state.cloud.lastSyncedAt = String(parsed.lastSyncedAt || '');
+            if (state.cloud.token && state.cloud.gistId) {
+              state.cloud.status = 'synced';
+            }
+          }
+        } catch (err) {
+          console.warn('Failed to read cloud config:', err);
+        }
+      }
+
+      function saveCloudConfig() {
+        try {
+          localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify({
+            token: state.cloud.token,
+            gistId: state.cloud.gistId,
+            autoSync: state.cloud.autoSync,
+            lastSyncedAt: state.cloud.lastSyncedAt
+          }));
+        } catch (err) {
+          console.warn('Failed to save cloud config:', err);
+        }
+      }
+
+      function formatSyncTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function updateCloudUi() {
+        const connected = Boolean(state.cloud.token && state.cloud.gistId);
+        const btn = dom.btnCloudSync;
+        btn.classList.remove('is-connected', 'is-syncing', 'is-error');
+
+        if (state.cloud.status === 'syncing') {
+          btn.classList.add('is-syncing');
+          dom.cloudBtnLabel.textContent = '同步中…';
+        } else if (state.cloud.status === 'error') {
+          btn.classList.add('is-error');
+          dom.cloudBtnLabel.textContent = '同步異常';
+        } else if (connected) {
+          btn.classList.add('is-connected');
+          dom.cloudBtnLabel.textContent = '雲端已同步';
+        } else {
+          dom.cloudBtnLabel.textContent = '雲端同步';
+        }
+
+        // Modal UI updates
+        dom.cloudBanner.classList.toggle('is-connected', connected);
+        dom.btnCloudSyncNow.style.display = connected ? 'inline-flex' : 'none';
+        dom.btnCloudDisconnect.style.display = state.cloud.token ? 'inline-flex' : 'none';
+        dom.cloudMobileBox.style.display = connected ? 'flex' : 'none';
+
+        if (state.cloud.status === 'error') {
+          dom.cloudBannerTitle.textContent = '雲端同步發生錯誤';
+          dom.cloudBannerSub.textContent = state.cloud.lastError || '請檢查 Token 權限（需勾選 gist）或網路連線。';
+        } else if (connected) {
+          const timeStr = formatSyncTime(state.cloud.lastSyncedAt);
+          dom.cloudBannerTitle.textContent = '已連線至 GitHub 私密 Gist';
+          dom.cloudBannerSub.textContent = `Gist ID：${state.cloud.gistId.slice(0, 10)}…${timeStr ? ` · 最後同步 ${timeStr}` : ''}`;
+          if (timeStr) {
+            dom.headerMeta.textContent = `☁️ 雲端已同步 ${timeStr}`;
+          }
+        } else {
+          dom.cloudBannerTitle.textContent = '尚未連線雲端同步';
+          dom.cloudBannerSub.textContent = '設定一次後，手機與電腦就會自動即時同步追番進度。';
+        }
+      }
+
+      function isPristineSampleOnly(items) {
+        if (!Array.isArray(items) || items.length !== INITIAL_SAMPLE_DATA.length) return false;
+        const sampleById = new Map(INITIAL_SAMPLE_DATA.map((s) => [s.id, s]));
+        return items.every((it) => {
+          const s = sampleById.get(it.id);
+          return s
+            && it.watchedEpisodes === s.watchedEpisodes
+            && it.status === s.status
+            && it.rating === s.rating
+            && it.note === s.note;
+        });
+      }
+
+      function pruneOldTombstones(deletedMap) {
+        const cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000; // 90 days
+        const next = {};
+        for (const [id, iso] of Object.entries(deletedMap || {})) {
+          const t = Date.parse(iso);
+          if (!Number.isNaN(t) && t >= cutoff) next[id] = iso;
+        }
+        return next;
+      }
+
+      function mergeCloudPayloads(localItems, localDeleted, remoteItems, remoteDeleted) {
+        const cleanRemoteItems = Array.isArray(remoteItems) ? remoteItems.map(sanitizeAnimeItem) : [];
+        const cleanRemoteDel = (remoteDeleted && typeof remoteDeleted === 'object' && !Array.isArray(remoteDeleted))
+          ? remoteDeleted
+          : {};
+
+        // If this device is fresh (only untouched default sample data) and cloud already has user data, adopt cloud cleanly
+        if (
+          isPristineSampleOnly(localItems) &&
+          Object.keys(localDeleted || {}).length === 0 &&
+          (cleanRemoteItems.length > 0 || Object.keys(cleanRemoteDel).length > 0)
+        ) {
+          return {
+            items: cleanRemoteItems,
+            deletedIds: pruneOldTombstones(cleanRemoteDel)
+          };
+        }
+
+        const mergedDeleted = { ...localDeleted };
+        for (const [id, iso] of Object.entries(cleanRemoteDel)) {
+          if (!mergedDeleted[id] || Date.parse(iso) > Date.parse(mergedDeleted[id])) {
+            mergedDeleted[id] = iso;
+          }
+        }
+
+        const mergedMap = new Map();
+        const consider = (item) => {
+          const delIso = mergedDeleted[item.id];
+          const itemTs = Date.parse(item.updatedAt || item.createdAt || '') || 0;
+          if (delIso && (Date.parse(delIso) || 0) >= itemTs) return;
+
+          const existing = mergedMap.get(item.id);
+          if (!existing) {
+            mergedMap.set(item.id, item);
+          } else {
+            const existTs = Date.parse(existing.updatedAt || existing.createdAt || '') || 0;
+            if (itemTs >= existTs) {
+              mergedMap.set(item.id, item);
+            }
+          }
+        };
+
+        localItems.forEach(consider);
+        cleanRemoteItems.forEach(consider);
+
+        return {
+          items: Array.from(mergedMap.values()),
+          deletedIds: pruneOldTombstones(mergedDeleted)
+        };
+      }
+
+      async function githubGistApi(path, options = {}, token = state.cloud.token) {
+        const res = await fetch(`https://api.github.com${path}`, {
+          ...options,
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            ...(options.headers || {})
+          }
+        });
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const errJson = await res.json();
+            if (errJson?.message) detail = `${res.status}: ${errJson.message}`;
+          } catch {}
+          const err = new Error(detail);
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      async function findExistingCloudGist(token) {
+        const gists = await githubGistApi('/gists?per_page=100', { method: 'GET' }, token);
+        if (!Array.isArray(gists)) return null;
+        return gists.find((g) => g.files && Object.prototype.hasOwnProperty.call(g.files, CLOUD_GIST_FILENAME)) || null;
+      }
+
+      async function createCloudGist(token, payloadObj) {
+        const created = await githubGistApi('/gists', {
+          method: 'POST',
+          body: JSON.stringify({
+            description: 'Anime Tracker Cloud Sync (Private)',
+            public: false,
+            files: {
+              [CLOUD_GIST_FILENAME]: {
+                content: JSON.stringify(payloadObj, null, 2)
+              }
+            }
+          })
+        }, token);
+        return created.id;
+      }
+
+      async function syncWithCloud({ mode = 'sync', silent = false } = {}) {
+        if (!state.cloud.token) return false;
+        if (cloudSyncInFlight) return false;
+
+        cloudSyncInFlight = true;
+        state.cloud.status = 'syncing';
+        state.cloud.lastError = '';
+        updateCloudUi();
+
+        try {
+          const token = state.cloud.token;
+          let gistId = state.cloud.gistId;
+
+          // Step 1: Discover or create private Gist if gistId not set
+          if (!gistId) {
+            const existing = await findExistingCloudGist(token);
+            if (existing) {
+              gistId = existing.id;
+              state.cloud.gistId = gistId;
+              saveCloudConfig();
+            } else {
+              const initialPayload = {
+                version: 2,
+                updatedAt: new Date().toISOString(),
+                items: state.items,
+                deletedIds: state.deletedIds
+              };
+              gistId = await createCloudGist(token, initialPayload);
+              state.cloud.gistId = gistId;
+              state.cloud.lastSyncedAt = new Date().toISOString();
+              state.cloud.status = 'synced';
+              state.cloud.lastPullTs = Date.now();
+              saveCloudConfig();
+              updateCloudUi();
+              if (!silent) showToast('已建立私密雲端 Gist 並完成首次同步！', 'success');
+              return true;
+            }
+          }
+
+          // Step 2: Pull remote Gist & merge
+          let remoteGist;
+          try {
+            remoteGist = await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, { method: 'GET', cache: 'no-store' }, token);
+          } catch (err) {
+            if (err.status === 404) {
+              throw new Error('找不到指定的 Gist ID（請留空讓系統自動重新建立）');
+            }
+            throw err;
+          }
+
+          const fileObj = remoteGist?.files?.[CLOUD_GIST_FILENAME];
+          let remoteItems = [];
+          let remoteDeleted = {};
+          if (fileObj) {
+            let rawContent = fileObj.content || '';
+            if (fileObj.truncated && fileObj.raw_url) {
+              const rawRes = await fetch(fileObj.raw_url, { cache: 'no-store' });
+              if (rawRes.ok) rawContent = await rawRes.text();
+            }
+            if (rawContent.trim()) {
+              const parsed = JSON.parse(rawContent);
+              remoteItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+              remoteDeleted = (parsed && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {};
+            }
+          }
+
+          const beforeLocalSnapshot = JSON.stringify({ items: state.items, deletedIds: state.deletedIds });
+          const remoteSnapshot = JSON.stringify({ items: remoteItems.map(sanitizeAnimeItem), deletedIds: pruneOldTombstones(remoteDeleted) });
+          const merged = mergeCloudPayloads(state.items, state.deletedIds, remoteItems, remoteDeleted);
+          const mergedSnapshot = JSON.stringify(merged);
+
+          if (mergedSnapshot !== beforeLocalSnapshot) {
+            state.items = merged.items;
+            state.deletedIds = merged.deletedIds;
+            saveItems(false, false);
+            render();
+          }
+
+          // Step 3: Push merged result back if remote differs or explicit push
+          if (mode === 'push' || mergedSnapshot !== remoteSnapshot) {
+            const outPayload = {
+              version: 2,
+              updatedAt: new Date().toISOString(),
+              items: state.items,
+              deletedIds: state.deletedIds
+            };
+            await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                files: {
+                  [CLOUD_GIST_FILENAME]: {
+                    content: JSON.stringify(outPayload, null, 2)
+                  }
+                }
+              })
+            }, token);
+          }
+
+          state.cloud.lastSyncedAt = new Date().toISOString();
+          state.cloud.status = 'synced';
+          state.cloud.lastPullTs = Date.now();
+          saveCloudConfig();
+          updateCloudUi();
+          if (!silent) showToast(`☁️ 雲端同步完成（共 ${state.items.length} 部動畫）`, 'success');
+          return true;
+        } catch (err) {
+          console.error('Cloud sync error:', err);
+          state.cloud.status = 'error';
+          state.cloud.lastError = err.message || '連線失敗';
+          updateCloudUi();
+          if (!silent) showToast(`雲端同步失敗：${state.cloud.lastError}`, 'error');
+          return false;
+        } finally {
+          cloudSyncInFlight = false;
+        }
+      }
+
+      function scheduleCloudPush() {
+        if (!state.cloud.token || !state.cloud.autoSync) return;
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => {
+          syncWithCloud({ mode: 'push', silent: true });
+        }, 900);
+      }
+
+      function buildMobileSyncUrl() {
+        const base = `${location.origin}${location.pathname}`;
+        const payload = JSON.stringify({
+          t: state.cloud.token,
+          g: state.cloud.gistId
+        });
+        return `${base}#sync=${encodeBase64Url(payload)}`;
+      }
+
+      function consumeSyncHashFromUrl() {
+        const hash = location.hash || '';
+        if (!hash.startsWith('#sync=')) return false;
+        try {
+          const encoded = hash.slice('#sync='.length).trim();
+          const decoded = JSON.parse(decodeBase64Url(encoded));
+          if (decoded && typeof decoded.t === 'string' && decoded.t.trim()) {
+            state.cloud.token = decoded.t.trim();
+            state.cloud.gistId = String(decoded.g || '').trim();
+            state.cloud.autoSync = true;
+            saveCloudConfig();
+            // Immediately strip sensitive token from browser address bar
+            history.replaceState(null, '', location.pathname + location.search);
+            showToast('已自動導入雲端同步設定，正在同步最新進度…', 'success');
+            return true;
+          }
+        } catch (err) {
+          console.warn('Invalid sync hash:', err);
+        }
+        history.replaceState(null, '', location.pathname + location.search);
+        return false;
+      }
+
+      function openCloudModal() {
+        dom.cloudTokenInput.value = state.cloud.token || '';
+        dom.cloudTokenInput.type = 'password';
+        dom.btnToggleTokenVis.textContent = '顯示';
+        dom.cloudGistIdInput.value = state.cloud.gistId || '';
+        dom.cloudAutoSync.checked = state.cloud.autoSync !== false;
+        updateCloudUi();
+        dom.cloudModal.classList.add('open');
+      }
+
+      // Cloud Modal Event Handlers
+      dom.btnCloudSync.addEventListener('click', openCloudModal);
+
+      dom.btnToggleTokenVis.addEventListener('click', () => {
+        const isHidden = dom.cloudTokenInput.type === 'password';
+        dom.cloudTokenInput.type = isHidden ? 'text' : 'password';
+        dom.btnToggleTokenVis.textContent = isHidden ? '隱藏' : '顯示';
+      });
+
+      dom.cloudForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const token = dom.cloudTokenInput.value.trim();
+        const gistId = dom.cloudGistIdInput.value.trim();
+        if (!token) {
+          showToast('請輸入 GitHub Token', 'error');
+          return;
+        }
+        state.cloud.token = token;
+        state.cloud.gistId = gistId;
+        state.cloud.autoSync = dom.cloudAutoSync.checked;
+        saveCloudConfig();
+
+        dom.btnCloudConnect.disabled = true;
+        dom.btnCloudConnect.textContent = '連線同步中…';
+        const ok = await syncWithCloud({ mode: 'sync', silent: false });
+        dom.btnCloudConnect.disabled = false;
+        dom.btnCloudConnect.textContent = '儲存並連線同步';
+        if (ok) {
+          dom.cloudGistIdInput.value = state.cloud.gistId;
+        }
+      });
+
+      dom.btnCloudSyncNow.addEventListener('click', async () => {
+        dom.btnCloudSyncNow.disabled = true;
+        await syncWithCloud({ mode: 'sync', silent: false });
+        dom.btnCloudSyncNow.disabled = false;
+      });
+
+      dom.btnCloudDisconnect.addEventListener('click', () => {
+        if (!confirm('確定要中斷本裝置的雲端同步連線嗎？（您的本機資料與雲端私密 Gist 都不會被刪除）')) return;
+        clearTimeout(cloudPushTimer);
+        state.cloud.token = '';
+        state.cloud.gistId = '';
+        state.cloud.lastSyncedAt = '';
+        state.cloud.status = 'idle';
+        state.cloud.lastError = '';
+        localStorage.removeItem(CLOUD_CONFIG_KEY);
+        dom.cloudTokenInput.value = '';
+        dom.cloudGistIdInput.value = '';
+        updateCloudUi();
+        showToast('已中斷雲端同步連線');
+      });
+
+      dom.btnCopyMobileLink.addEventListener('click', async () => {
+        if (!state.cloud.token || !state.cloud.gistId) return;
+        const url = buildMobileSyncUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast('已複製手機一鍵同步連結！傳到手機點開即可自動連線', 'success');
+        } catch {
+          window.prompt('請手動複製下方專屬同步連結並傳送到手機開啟：', url);
+        }
+      });
+
+      // Auto-pull when returning to tab or coming back online
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.cloud.token && state.cloud.autoSync) {
+          if (Date.now() - state.cloud.lastPullTs > 10000) {
+            syncWithCloud({ mode: 'sync', silent: true });
+          }
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if (state.cloud.token && state.cloud.autoSync) {
+          syncWithCloud({ mode: 'sync', silent: true });
+        }
+      });
+
+      // Modal Close handlers
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.closeModal;
+          const modal = document.getElementById(targetId);
+          if (modal) closeModal(modal);
+        });
+      });
+
+      [dom.animeModal, dom.shareModal, dom.cloudModal].forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeModal(modal);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (dom.animeModal.classList.contains('open')) closeModal(dom.animeModal);
+          if (dom.shareModal.classList.contains('open')) closeModal(dom.shareModal);
+          if (dom.cloudModal.classList.contains('open')) closeModal(dom.cloudModal);
+        }
+      });
+
+      /* ========================================
+         Bootstrap
+      ======================================== */
+      loadItems();
+      loadCloudConfig();
+      const importedFromHash = consumeSyncHashFromUrl();
+      updateCloudUi();
+      render();
+      if (state.cloud.token && (state.cloud.autoSync || importedFromHash)) {
+        syncWithCloud({ mode: 'sync', silent: !importedFromHash });
+      }
+    })();
+  </script>
+</body>
+</html>
