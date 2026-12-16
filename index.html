@@ -4837,16 +4837,26 @@
         };
       }
 
-      async function githubGistApi(path, options = {}, token = state.cloud.token) {
+      let cloudLastEtag = '';
+      let cloudPendingPush = false;
+      let cloudPollTimer = null;
+
+      async function githubGistApi(path, options = {}, token = state.cloud.token, returnMeta = false) {
+        const headers = {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${token}`,
+          ...(options.headers || {})
+        };
+        if (options.body && !headers['Content-Type']) {
+          headers['Content-Type'] = 'application/json';
+        }
         const res = await fetch(`https://api.github.com${path}`, {
           ...options,
-          headers: {
-            'Accept': 'application/vnd.github+json',
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-            ...(options.headers || {})
-          }
+          headers
         });
+        if (res.status === 304 && returnMeta) {
+          return { notModified: true, etag: res.headers.get('ETag') || cloudLastEtag, data: null };
+        }
         if (!res.ok) {
           let detail = `HTTP ${res.status}`;
           try {
@@ -4857,7 +4867,11 @@
           err.status = res.status;
           throw err;
         }
-        return res.json();
+        const data = await res.json();
+        if (returnMeta) {
+          return { notModified: false, etag: res.headers.get('ETag') || '', data };
+        }
+        return data;
       }
 
       async function findExistingCloudGist(token) {
@@ -4882,14 +4896,19 @@
         return created.id;
       }
 
-      async function syncWithCloud({ mode = 'sync', silent = false } = {}) {
+      async function syncWithCloud({ mode = 'sync', silent = false, useEtag = false } = {}) {
         if (!state.cloud.token) return false;
-        if (cloudSyncInFlight) return false;
+        if (cloudSyncInFlight) {
+          if (mode === 'push') cloudPendingPush = true;
+          return false;
+        }
 
         cloudSyncInFlight = true;
-        state.cloud.status = 'syncing';
-        state.cloud.lastError = '';
-        updateCloudUi();
+        if (!silent || mode === 'push') {
+          state.cloud.status = 'syncing';
+          state.cloud.lastError = '';
+          updateCloudUi();
+        }
 
         try {
           const token = state.cloud.token;
@@ -4921,16 +4940,36 @@
             }
           }
 
-          // Step 2: Pull remote Gist & merge
-          let remoteGist;
+          // Step 2: Pull remote Gist (supports ETag 304 for zero-quota background polling)
+          let remoteMeta;
           try {
-            remoteGist = await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, { method: 'GET', cache: 'no-store' }, token);
+            const getHeaders = (useEtag && mode !== 'push' && cloudLastEtag)
+              ? { 'If-None-Match': cloudLastEtag }
+              : {};
+            remoteMeta = await githubGistApi(
+              `/gists/${encodeURIComponent(gistId)}`,
+              { method: 'GET', cache: 'no-store', headers: getHeaders },
+              token,
+              true
+            );
           } catch (err) {
             if (err.status === 404) {
               throw new Error('找不到指定的 Gist ID（請留空讓系統自動重新建立）');
             }
             throw err;
           }
+
+          if (remoteMeta.notModified) {
+            state.cloud.lastPullTs = Date.now();
+            if (state.cloud.status !== 'synced') {
+              state.cloud.status = 'synced';
+              updateCloudUi();
+            }
+            return true;
+          }
+
+          if (remoteMeta.etag) cloudLastEtag = remoteMeta.etag;
+          const remoteGist = remoteMeta.data;
 
           const fileObj = remoteGist?.files?.[CLOUD_GIST_FILENAME];
           let remoteItems = [];
@@ -4968,7 +5007,7 @@
               items: state.items,
               deletedIds: state.deletedIds
             };
-            await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, {
+            const patchMeta = await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, {
               method: 'PATCH',
               body: JSON.stringify({
                 files: {
@@ -4977,7 +5016,8 @@
                   }
                 }
               })
-            }, token);
+            }, token, true);
+            if (patchMeta.etag) cloudLastEtag = patchMeta.etag;
           }
 
           state.cloud.lastSyncedAt = new Date().toISOString();
@@ -4996,15 +5036,67 @@
           return false;
         } finally {
           cloudSyncInFlight = false;
+          if (cloudPendingPush) {
+            cloudPendingPush = false;
+            scheduleCloudPush(250);
+          }
         }
       }
 
-      function scheduleCloudPush() {
+      function scheduleCloudPush(delayMs = 400) {
         if (!state.cloud.token || !state.cloud.autoSync) return;
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => {
+          cloudPushTimer = null;
           syncWithCloud({ mode: 'push', silent: true });
-        }, 900);
+        }, delayMs);
+      }
+
+      // Immediately flush any pending push with keepalive when user locks phone or closes tab
+      function flushPendingCloudPushKeepalive() {
+        if (!cloudPushTimer || !state.cloud.token || !state.cloud.gistId || !state.cloud.autoSync) return;
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
+        try {
+          const outPayload = {
+            version: 2,
+            updatedAt: new Date().toISOString(),
+            items: state.items,
+            deletedIds: state.deletedIds
+          };
+          fetch(`https://api.github.com/gists/${encodeURIComponent(state.cloud.gistId)}`, {
+            method: 'PATCH',
+            keepalive: true,
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${state.cloud.token}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              files: {
+                [CLOUD_GIST_FILENAME]: {
+                  content: JSON.stringify(outPayload, null, 2)
+                }
+              }
+            })
+          }).catch(() => {});
+        } catch {}
+      }
+
+      function triggerAutoPull(minIntervalMs = 3000) {
+        if (!state.cloud.token || !state.cloud.autoSync) return;
+        if (document.visibilityState !== 'visible') return;
+        if (Date.now() - state.cloud.lastPullTs < minIntervalMs) return;
+        syncWithCloud({ mode: 'sync', silent: true, useEtag: true });
+      }
+
+      function startCloudAutoPolling() {
+        clearInterval(cloudPollTimer);
+        cloudPollTimer = setInterval(() => {
+          if (state.cloud.token && state.cloud.gistId && state.cloud.autoSync && document.visibilityState === 'visible') {
+            syncWithCloud({ mode: 'sync', silent: true, useEtag: true });
+          }
+        }, 12000);
       }
 
       function buildMobileSyncUrl() {
@@ -5026,6 +5118,7 @@
             state.cloud.token = decoded.t.trim();
             state.cloud.gistId = String(decoded.g || '').trim();
             state.cloud.autoSync = true;
+            cloudLastEtag = '';
             saveCloudConfig();
             // Immediately strip sensitive token from browser address bar
             history.replaceState(null, '', location.pathname + location.search);
@@ -5069,6 +5162,7 @@
         state.cloud.token = token;
         state.cloud.gistId = gistId;
         state.cloud.autoSync = dom.cloudAutoSync.checked;
+        cloudLastEtag = '';
         saveCloudConfig();
 
         dom.btnCloudConnect.disabled = true;
@@ -5083,6 +5177,7 @@
 
       dom.btnCloudSyncNow.addEventListener('click', async () => {
         dom.btnCloudSyncNow.disabled = true;
+        cloudLastEtag = '';
         await syncWithCloud({ mode: 'sync', silent: false });
         dom.btnCloudSyncNow.disabled = false;
       });
@@ -5090,6 +5185,9 @@
       dom.btnCloudDisconnect.addEventListener('click', () => {
         if (!confirm('確定要中斷本裝置的雲端同步連線嗎？（您的本機資料與雲端私密 Gist 都不會被刪除）')) return;
         clearTimeout(cloudPushTimer);
+        cloudPushTimer = null;
+        cloudLastEtag = '';
+        cloudPendingPush = false;
         state.cloud.token = '';
         state.cloud.gistId = '';
         state.cloud.lastSyncedAt = '';
@@ -5113,15 +5211,18 @@
         }
       });
 
-      // Auto-pull when returning to tab or coming back online
+      // Seamless automatic sync lifecycle hooks (tab switch, window focus, PWA resume, phone lock, reconnect)
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible' && state.cloud.token && state.cloud.autoSync) {
-          if (Date.now() - state.cloud.lastPullTs > 10000) {
-            syncWithCloud({ mode: 'sync', silent: true });
-          }
+        if (document.visibilityState === 'hidden') {
+          flushPendingCloudPushKeepalive();
+        } else if (document.visibilityState === 'visible') {
+          triggerAutoPull(3000);
         }
       });
 
+      window.addEventListener('pagehide', flushPendingCloudPushKeepalive);
+      window.addEventListener('focus', () => triggerAutoPull(3000));
+      window.addEventListener('pageshow', () => triggerAutoPull(3000));
       window.addEventListener('online', () => {
         if (state.cloud.token && state.cloud.autoSync) {
           syncWithCloud({ mode: 'sync', silent: true });
@@ -5159,6 +5260,7 @@
       const importedFromHash = consumeSyncHashFromUrl();
       updateCloudUi();
       render();
+      startCloudAutoPolling();
       if (state.cloud.token && (state.cloud.autoSync || importedFromHash)) {
         syncWithCloud({ mode: 'sync', silent: !importedFromHash });
       }
