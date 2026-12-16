@@ -2223,7 +2223,7 @@
         <button type="button" class="modal-close" data-close-modal="cloudModal" aria-label="關閉視窗">×</button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body" id="cloudModalBody">
         <div class="cloud-banner" id="cloudBanner">
           <div>
             <div class="cloud-banner-info" id="cloudBannerTitle">尚未連線雲端同步</div>
@@ -2234,11 +2234,22 @@
           </button>
         </div>
 
-        <div class="cloud-guide">
+        <div class="cloud-mobile-box" id="cloudMobileBox" style="display:none;">
+          <div class="cloud-mobile-title">📱 手機免打字一鍵連線</div>
+          <div class="cloud-mobile-desc">
+            點擊下方按鈕複製專屬同步連結傳到手機（如 WhatsApp / Telegram / AirDrop），手機點開後會<strong>自動套用設定、拉取最新進度並立即清除網址中的金鑰</strong>。請勿將此連結公開給他人。
+          </div>
+          <button type="button" id="btnCopyMobileLink" class="btn btn-sync" style="width:100%;">
+            複製手機一鍵同步連結
+          </button>
+        </div>
+
+        <div class="cloud-guide" id="cloudGuideBox">
           <strong>30 秒快速取得專屬同步金鑰（僅需 gist 權限）：</strong><br />
           1. 點此開啟 <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Anime+Tracker+Cloud+Sync" target="_blank" rel="noopener noreferrer">GitHub Token 建立頁面（已自動勾選 gist）</a>。<br />
           2. 建議將 Expiration 設為「No expiration」或較長期限，捲至最底點 <strong>Generate token</strong>。<br />
-          3. 複製產生的 <code>ghp_...</code> 貼入下方，Gist ID 留空會自動尋找或建立您的<strong>私密 Gist</strong>（外人看不到）。
+          3. 複製產生的 <code>ghp_...</code> 貼入下方，Gist ID 留空會自動尋找或建立您的<strong>私密 Gist</strong>（外人看不到）。<br />
+          <span style="color:var(--ink-muted);">※ 連線成功後，此視窗上方即會出現「📱 複製手機一鍵同步連結」按鈕。</span>
         </div>
 
         <form id="cloudForm" autocomplete="off" style="display:flex;flex-direction:column;gap:12px;">
@@ -2260,16 +2271,6 @@
             <span>自動同步（每次 +1、完食、編輯或切回分頁時自動同步）</span>
           </label>
         </form>
-
-        <div class="cloud-mobile-box" id="cloudMobileBox" style="display:none;">
-          <div class="cloud-mobile-title">📱 手機免打字一鍵連線</div>
-          <div class="cloud-mobile-desc">
-            點擊下方按鈕複製專屬同步連結傳到手機（如 WhatsApp / Telegram / AirDrop），手機點開後會<strong>自動套用設定、拉取最新進度並立即清除網址中的金鑰</strong>。請勿將此連結公開給他人。
-          </div>
-          <button type="button" id="btnCopyMobileLink" class="btn btn-sync" style="width:100%;">
-            複製手機一鍵同步連結
-          </button>
-        </div>
       </div>
 
       <div class="modal-footer" style="justify-content:space-between;">
@@ -4746,6 +4747,8 @@
         dom.btnCloudSyncNow.style.display = connected ? 'inline-flex' : 'none';
         dom.btnCloudDisconnect.style.display = state.cloud.token ? 'inline-flex' : 'none';
         dom.cloudMobileBox.style.display = connected ? 'flex' : 'none';
+        const guideBox = document.getElementById('cloudGuideBox');
+        if (guideBox) guideBox.style.display = connected ? 'none' : 'block';
 
         if (state.cloud.status === 'error') {
           dom.cloudBannerTitle.textContent = '雲端同步發生錯誤';
