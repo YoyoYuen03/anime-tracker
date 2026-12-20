@@ -1865,6 +1865,211 @@
       white-space: nowrap;
       border: 0;
     }
+
+    /* ========================================
+       OP/ED Tab & Modal Styles
+    ======================================== */
+    .oped-type-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 46px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .oped-type-op {
+      background: var(--sora-soft);
+      color: var(--sora);
+      border-color: rgba(37, 99, 235, 0.28);
+    }
+
+    .oped-type-ed {
+      background: var(--matcha-soft);
+      color: var(--matcha);
+      border-color: rgba(46, 125, 91, 0.28);
+    }
+
+    .oped-type-other {
+      background: var(--fuji-soft);
+      color: var(--fuji);
+      border-color: rgba(109, 76, 154, 0.26);
+    }
+
+    .oped-song-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .oped-song-name {
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+
+    .oped-yt-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #b92b27;
+      background: #fff1f0;
+      border: 1px solid rgba(185, 43, 39, 0.2);
+      text-decoration: none;
+      transition: background var(--transition), transform var(--transition);
+    }
+
+    .oped-yt-link:hover {
+      background: #ffe1de;
+      transform: translateY(-1px);
+    }
+
+    .oped-singer-cell {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .heart-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 44px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: transform 140ms ease, background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .heart-btn:hover {
+      border-color: rgba(217, 56, 94, 0.45);
+      background: #fff5f7;
+      color: #d9385e;
+      transform: scale(1.06);
+    }
+
+    .heart-btn:active {
+      transform: scale(0.94);
+    }
+
+    .heart-btn.is-liked {
+      border-color: rgba(217, 56, 94, 0.35);
+      background: #fff0f4;
+      color: #e0315a;
+      box-shadow: 0 1px 4px rgba(224, 49, 90, 0.14);
+    }
+
+    .heart-btn .heart-icon {
+      font-size: 1.05rem;
+      display: inline-block;
+      transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .heart-btn.is-liked .heart-icon {
+      transform: scale(1.1);
+    }
+
+    .oped-result-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: #ffffff;
+      transition: background var(--transition);
+    }
+
+    .oped-result-row:last-child {
+      border-bottom: none;
+    }
+
+    .oped-result-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .oped-result-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .oped-result-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
+    .oped-quick-add-btn {
+      flex-shrink: 0;
+      margin-right: 10px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(43, 84, 126, 0.3);
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+
+    .oped-quick-add-btn:hover {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo);
+    }
+
+    .oped-quick-add-btn.is-added {
+      background: var(--matcha-soft);
+      color: var(--matcha);
+      border-color: rgba(46, 125, 91, 0.3);
+      cursor: default;
+    }
+
+    .oped-table-wrap {
+      overflow-x: auto;
+    }
+
+    @media (max-width: 640px) {
+      .oped-table th,
+      .oped-table td {
+        padding: 8px 9px;
+      }
+      .oped-result-row {
+        flex-wrap: wrap;
+      }
+      .oped-quick-add-btn {
+        margin: 0 10px 8px auto;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1959,6 +2164,9 @@
           </button>
           <button type="button" class="tab-btn" data-tab="overview" role="tab" aria-selected="false">
             總覽 <span class="tab-count" id="count-overview">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="oped" role="tab" aria-selected="false">
+            OP/ED <span class="tab-count" id="count-oped">0</span>
           </button>
         </div>
         <div class="header-meta" id="headerMeta">本地自動儲存中</div>
@@ -2284,10 +2492,131 @@
   </div>
 
   <!-- ========================================
+       Add / Edit OP/ED Modal (acgsecrets.hk)
+  ======================================== -->
+  <div class="modal-overlay" id="opedModal" role="dialog" aria-modal="true" aria-labelledby="opedModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="opedModalTitle">新增 OP/ED 紀錄</h2>
+        <button type="button" class="modal-close" data-close-modal="opedModal" aria-label="關閉視窗">×</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- acgsecrets.hk Search Panel (outside form so Enter never triggers form validation) -->
+        <div class="yuc-search-panel">
+          <div class="yuc-panel-head">
+            <span class="yuc-panel-label">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              搜尋 ACG Secrets.HK 新番 OP/ED（中／日文動畫名、歌名、歌手）
+            </span>
+            <a href="https://acgsecrets.hk/bangumi/list/" target="_blank" rel="noopener noreferrer" class="yuc-scope-btn" style="text-decoration:none;">
+              資料來源 ↗
+            </a>
+          </div>
+
+          <div class="yuc-input-row">
+            <input
+              type="text"
+              id="opedSearchInput"
+              class="yuc-input"
+              placeholder="輸入動畫名、歌名或歌手，如：藥師少女、芙莉蓮、YOASOBI、ヨルシカ…"
+              autocomplete="off"
+            />
+            <button type="button" id="btnOpedSearch" class="btn btn-primary" style="height:36px;">搜尋</button>
+          </div>
+
+          <div class="yuc-status" id="opedSearchStatus">
+            <span>從 ACG Secrets.HK 季度清單搜尋 OP/ED，點選項目自動帶入，或直接點「+ 直接加入」快速收錄。</span>
+          </div>
+          <div class="yuc-results" id="opedResultsList"></div>
+        </div>
+
+        <form id="opedForm" autocomplete="off">
+          <input type="hidden" id="opedFieldId" />
+
+          <div class="form-layout">
+            <div>
+              <div class="form-cover-preview" id="opedCoverPreview"><span>封面預覽<br/>4 : 5</span></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="opedFieldAnimeTitle">動畫名稱 *</label>
+                <input type="text" id="opedFieldAnimeTitle" required placeholder="例如：藥師少女的獨語 第三季 前半" />
+              </div>
+
+              <div class="form-field">
+                <label for="opedFieldJpTitle">日文原名（選填）</label>
+                <input type="text" id="opedFieldJpTitle" placeholder="例如：薬屋のひとりごと 第3期" />
+              </div>
+
+              <div class="form-field">
+                <label for="opedFieldSeason">播出季度</label>
+                <input type="text" id="opedFieldSeason" placeholder="例如：2026 Q4 秋" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top: 14px;">
+            <div class="form-field">
+              <label for="opedFieldType">OP / ED *</label>
+              <input type="text" id="opedFieldType" list="opedTypeSuggestions" required placeholder="例如：OP、ED、OP 2、IN" value="OP" />
+              <datalist id="opedTypeSuggestions">
+                <option value="OP"></option>
+                <option value="OP 2"></option>
+                <option value="ED"></option>
+                <option value="ED 2"></option>
+                <option value="IN"></option>
+                <option value="TM"></option>
+              </datalist>
+            </div>
+
+            <div class="form-field">
+              <label for="opedFieldSongName">歌名 *</label>
+              <input type="text" id="opedFieldSongName" required placeholder="例如：雲を抜け風下へ私だけ" />
+            </div>
+
+            <div class="form-field">
+              <label for="opedFieldSinger">歌手</label>
+              <input type="text" id="opedFieldSinger" placeholder="例如：ヨルシカ" />
+            </div>
+
+            <div class="form-field">
+              <label for="opedFieldYoutube">YouTube 試聽連結（選填）</label>
+              <input type="url" id="opedFieldYoutube" placeholder="https://www.youtube.com/watch?v=..." />
+            </div>
+
+            <div class="form-field full">
+              <label for="opedFieldCover">封面圖網址</label>
+              <input type="url" id="opedFieldCover" placeholder="https://static.acgsecrets.hk/..." />
+            </div>
+
+            <div class="form-field full">
+              <label class="share-toggle" style="margin-top:2px;">
+                <input type="checkbox" id="opedFieldLiked" />
+                <span>❤ 標記為喜歡（也可直接在列表點擊愛心切換）</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" data-close-modal="opedModal">取消</button>
+        <button type="submit" form="opedForm" class="btn btn-primary" id="btnSaveOped">儲存 OP/ED</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================
        Toast Container
   ======================================== -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+  <script src="./data/oped-index.js" defer></script>
   <script>
     (() => {
       'use strict';
@@ -2297,6 +2626,9 @@
       ======================================== */
       const STORAGE_KEY = 'anime_tracker_jp_v1';
       const STORAGE_DELETED_KEY = 'anime_tracker_deleted_v1';
+      const STORAGE_OPED_KEY = 'anime_tracker_oped_v1';
+      const STORAGE_OPED_DELETED_KEY = 'anime_tracker_oped_deleted_v1';
+      const OPED_INDEX_URL = './data/oped-index.json';
       const CLOUD_CONFIG_KEY = 'anime_tracker_cloud_v1';
       const CLOUD_GIST_FILENAME = 'anime-tracker-data.json';
       const YUC_CACHE_KEY = 'anime_tracker_yuc_cache_v2';
@@ -2424,6 +2756,66 @@
         }
       ];
 
+      // 4 real sample OP/ED tracks sourced from acgsecrets.hk
+      const INITIAL_OPED_SAMPLE_DATA = [
+        {
+          id: 'sample-oped-kusuriya-s3-op',
+          animeTitle: '藥師少女的獨語 第三季 前半',
+          jpTitle: '薬屋のひとりごと 第3期 第1クール',
+          cover: 'https://static.acgsecrets.hk/img/af/af4edb783166c7ce696d987c718a56f9/f85c1898534579aba21d79c67497d4c15a189bc6125d00ec0b936ad59735b84d.jpg',
+          season: '2026 Q4 秋',
+          type: 'OP',
+          songName: '雲を抜け風下へ私だけ',
+          singer: 'ヨルシカ',
+          youtubeUrl: 'https://www.youtube.com/watch?v=lBsQCQDbgOE',
+          liked: true,
+          createdAt: '2026-10-05T12:00:00.000Z',
+          updatedAt: '2026-10-05T12:00:00.000Z'
+        },
+        {
+          id: 'sample-oped-kusuriya-s3-ed',
+          animeTitle: '藥師少女的獨語 第三季 前半',
+          jpTitle: '薬屋のひとりごと 第3期 第1クール',
+          cover: 'https://static.acgsecrets.hk/img/af/af4edb783166c7ce696d987c718a56f9/f85c1898534579aba21d79c67497d4c15a189bc6125d00ec0b936ad59735b84d.jpg',
+          season: '2026 Q4 秋',
+          type: 'ED',
+          songName: 'AIYOU',
+          singer: 'Eve',
+          youtubeUrl: 'https://www.youtube.com/watch?v=kswDfgziS9I',
+          liked: false,
+          createdAt: '2026-10-05T12:05:00.000Z',
+          updatedAt: '2026-10-05T12:05:00.000Z'
+        },
+        {
+          id: 'sample-oped-frieren-s2-op',
+          animeTitle: '葬送的芙莉蓮 第2季',
+          jpTitle: '葬送のフリーレン 2期',
+          cover: 'https://static.acgsecrets.hk/img/f2/f2ca617a2bbb4f9fcb34ab3993309b49/1c8c29e6972dc443abddebc9e25fa5bf28fbedeb50ebb5fb7032fb63d1c737c5.jpg',
+          season: '2026 Q1 冬',
+          type: 'OP',
+          songName: 'lulu.',
+          singer: 'Mrs. GREEN APPLE',
+          youtubeUrl: 'https://www.youtube.com/watch?v=C0BG3B7aksU',
+          liked: true,
+          createdAt: '2026-01-18T12:00:00.000Z',
+          updatedAt: '2026-01-18T12:00:00.000Z'
+        },
+        {
+          id: 'sample-oped-frieren-s2-ed',
+          animeTitle: '葬送的芙莉蓮 第2季',
+          jpTitle: '葬送のフリーレン 2期',
+          cover: 'https://static.acgsecrets.hk/img/f2/f2ca617a2bbb4f9fcb34ab3993309b49/1c8c29e6972dc443abddebc9e25fa5bf28fbedeb50ebb5fb7032fb63d1c737c5.jpg',
+          season: '2026 Q1 冬',
+          type: 'ED',
+          songName: 'The Story of Us',
+          singer: 'milet',
+          youtubeUrl: 'https://www.youtube.com/watch?v=FY4Bx2qtkRM',
+          liked: false,
+          createdAt: '2026-01-18T12:05:00.000Z',
+          updatedAt: '2026-01-18T12:05:00.000Z'
+        }
+      ];
+
       // Comprehensive OpenCC Simplified <-> Traditional Chinese Converter (2,705 chars + 320+ disambiguation phrases)
       const S2T_SRC = "㐷㐹㐽㑇㑈㑔㑩㓥㓰㔉㖊㖞㘎㚯㛀㛣㛤㟆㟥㡎㤘㤽㥪㧏㧐㧑㧟㧰㨫㭎㭏㭤㭴㱩㱮㲿㳔㳕㳠㳡㳽㴋㶉㶶㶽㺍㻅䀥䁖䂵䃅䅉䅟䇲䉤䌶䌷䌸䌹䌺䌻䌼䌽䌾䌿䍀䍁䍠䎬䏝䓓䓕䓖䓨䗖䙌䙓䜣䜤䜧䜩䝙䞍䞐䟢䥺䥽䥾䦂䦃䦅䦆䦶䦷䩄䯄䯅䲝䲟䲠䲡䲢䲣䴓䴔䴕䴖䴗䴘䴙䶮万与丑专业丛东丝丢两严丧个丰临为丽举么义乌乐乔习乡书买乱争于亏云亘亚产亩亲亵亸亿仅仆从仑仓仪们价众优伙会伛伞伟传伡伣伤伥伦伧伪伫体余佣佥侠侣侥侦侧侨侩侪侬侭俣俦俨俩俪俫俭债倾偬偻偾偿傤傥傧储傩儿兑兖党兰关兴兹养兽冁内冈册写军农冯决况冻净凄准凉减凑凛几凤凫凭凯凶击凿刍划刘则刚创删别刬刭刹刽刾刿剀剂剐剑剥剧劝办务劢动励劲劳势勋勚匀匦匮区医华协单卖卢卤卧卫却卺厂厅历厉压厌厍厐厕厘厢厣厦厨厩厮县叁参叆叇双发变叙叠叶号叹叽吁吃后吓吕吗吨听启吴呐呒呓呕呖呗员呙呛呜咏咙咛咝咤咨咸响哑哒哓哔哕哗哙哜哝哟唛唝唠唡唢唤啧啬啭啮啯啰啴啸喷喽喾嗫嗳嘘嘤嘱噜嚣团园囱围囵国图圆圣圹场坏块坚坛坜坝坞坟坠垄垅垆垒垦垩垫垭垯垱垲垴埘埙埚堑堕塆墙壮声壳壶壸处备复够头夸夹夺奁奂奋奖奥妆妇妈妩妪妫姗姹娄娅娆娇娈娱娲娴婳婴婵婶媪媭嫒嫔嫱嬷孙学孪宁宝实宠审宪宫宽宾寝对寻导寿将尔尘尝尧尴尸尽层屃屉届属屡屦屿岁岂岖岗岘岚岛岩岭岽岿峃峄峡峣峤峥峦崂崃崄崭嵘嵚嵝巅巩巯币帅师帏帐帘帜带帧帮帱帻帼幂干并广庄庆庐庑库应庙庞废庼廪开异弃弑张弥弪弯弹强归当录彟彦彨彻径徕御忆忏忧忾怀态怂怃怄怅怆怜总怼怿恋恒恳恶恸恹恺恻恼恽悦悫悬悭悮悯惊惧惨惩惫惬惭惮惯愠愤愦愿慑慭懑懒懔戆戋戏戗战戬戯户扑执扩扪扫扬扰抚抛抟抠抡抢护报担拟拢拣拥拦拧拨择挂挚挛挜挝挞挟挠挡挢挣挤挥挦捝捞损捡换捣据掳掴掷掸掺掼揽揾揿搀搁搂搄搅携摄摅摆摇摈摊撄撑撵撷撸撺擜擞攒敌敚敛敩数斋斓斗斩断无旧时旷旸昙昵昼昽显晋晒晓晔晕晖暂暧术朴机杀杂权杠条来杨杩杰极构枞枢枣枥枧枨枪枫枭柜柠柽栀栅标栈栉栊栋栌栎栏树栖样栾桠桡桢档桤桥桦桧桨桩桪梦梼梾梿检棁棂椁椝椟椠椢椤椫椭椮楼榄榅榇榈榉榝槚槛槟槠横樯樱橥橱橹橼檩欢欤欧歼殁殇残殒殓殚殡殴毁毂毕毙毡毵氇气氢氩氲汇汉汤汹沄沟没沣沤沥沦沧沨沩沪泄泞泪泶泷泸泺泻泼泽泾洁洒洼浃浅浆浇浈浉浊测浍济浏浐浑浒浓浔浕涂涌涚涛涝涞涟涠涡涢涣涤润涧涨涩淀渊渌渍渎渐渑渔渖渗温游湾湿溁溃溅溆溇滗滚滞滟滠满滢滤滥滦滨滩滪潆潇潋潍潜潴澛澜濑濒灏灭灯灵灶灾灿炀炉炖炜炝点炼炽烁烂烃烛烟烦烧烨烩烫烬热焕焖焘煴熏爱爷牍牦牵牺犊状犷犸犹狈狝狞独狭狮狯狰狱狲猃猎猕猡猪猫猬献獭玑玙玚玛玮环现玱玺珐珑珰珲琎琏琐琼瑶瑷瑸璎瓒瓮瓯电画畅畴疖疗疟疠疡疬疭疮疯疱疴痈痉痒痖痨痪痫痴瘅瘆瘗瘘瘪瘫瘾瘿癞癣癫皂皑皱皲盏盐监盖盗盘眍眦眬着睁睐睑瞆瞒瞩矫矶矾矿砀码砖砗砚砜砺砻砾础硁硕硖硗硙硚确硵碍碛碜碱礼祃祎祢祯祷祸禀禄禅离秃秆种积称秽秾稆税稣稳穑穞穷窃窍窎窑窜窝窥窦窭竖竞笃笋笔笕笺笼笾筑筚筛筜筝筹筼签筿简箓箦箧箨箩箪箫篑篓篮篯篱簖籁籴类籼粜粝粤粪粮粽糁糇糍紧絷緼縆纟纠纡红纣纤纥约级纨纩纪纫纬纭纮纯纰纱纲纳纴纵纶纷纸纹纺纻纼纽纾线绀绁绂练组绅细织终绉绊绋绌绍绎经绐绑绒结绔绕绖绗绘给绚绛络绝绞统绠绡绢绣绤绥绦继绨绩绪绫绬续绮绯绰绱绲绳维绵绶绷绸绹绺绻综绽绾绿缀缁缂缃缄缅缆缇缈缉缊缋缌缍缎缏缐缑缒缓缔缕编缗缘缙缚缛缜缝缞缟缠缡缢缣缤缥缦缧缨缩缪缫缬缭缮缯缰缱缲缳缴缵罂网罗罚罢罴羁羟羡翘翙翚耢耧耸耻聂聋职聍联聩聪肃肠肤肮肴肾肿胀胁胆胜胧胨胪胫胶脉脍脏脐脑脓脔脚脱脶脸腊腌腘腭腻腼腽腾膑膻臜舆舣舰舱舻艰艳艺节芈芗芜芦苁苇苈苋苌苍苎苏苧苹范茎茏茑茔茕茧荆荐荙荚荛荜荝荞荟荠荡荣荤荥荦荧荨荩荪荫荬荭荮药莅莱莲莳莴莶获莸莹莺莼萚萝萤营萦萧萨葱蒀蒇蒉蒋蒌蒏蓝蓟蓠蓣蓥蓦蔂蔷蔹蔺蔼蕰蕲蕴薮藓藴蘖虏虑虚虫虬虮虱虽虾虿蚀蚁蚂蚃蚕蚝蚬蛊蛎蛏蛮蛰蛱蛲蛳蛴蜕蜗蜡蝇蝈蝉蝎蝼蝾螀螨蟏衅衔补衬衮袄袅袆袜袭袯装裆裈裢裣裤裥褛褴襕见观觃规觅视觇览觉觊觋觌觍觎觏觐觑觞触觯訚詟誉誊讠计订讣认讥讦讧讨让讪讫讬训议讯记讱讲讳讴讵讶讷许讹论讻讼讽设访诀证诂诃评诅识诇诈诉诊诋诌词诎诏诐译诒诓诔试诖诗诘诙诚诛诜话诞诟诠诡询诣诤该详诧诨诩诪诫诬语诮误诰诱诲诳说诵诶请诸诹诺读诼诽课诿谀谁谂调谄谅谆谇谈谉谊谋谌谍谎谏谐谑谒谓谔谕谖谗谘谙谚谛谜谝谞谟谠谡谢谣谤谥谦谧谨谩谪谫谬谭谮谯谰谱谲谳谴谵谶豮贝贞负贠贡财责贤败账货质贩贪贫贬购贮贯贰贱贲贳贴贵贶贷贸费贺贻贼贽贾贿赀赁赂赃资赅赆赇赈赉赊赋赌赍赎赏赐赑赒赓赔赕赖赗赘赙赚赛赜赝赞赟赠赡赢赣赪赵赶趋趱趸跃跄跖跞践跶跷跸跹跻踌踪踬踯蹑蹒蹰蹿躏躜躯輼车轧轨轩轪轫转轭轮软轰轱轲轳轴轵轶轷轸轹轺轻轼载轾轿辀辁辂较辄辅辆辇辈辉辊辋辌辍辎辏辐辑辒输辔辕辖辗辘辙辚辞辟辩辫边辽达迁过迈运还这进远违连迟迩迳迹适选逊递逦逻遗遥邓邝邬邮邹邺邻郁郏郐郑郓郦郧郸酂酝酦酱酽酾酿醖采释里鉴銮錾钅钆钇针钉钊钋钌钍钎钏钐钑钒钓钔钕钖钗钘钙钚钛钜钝钞钟钠钡钢钣钤钥钦钧钨钩钪钫钬钭钮钯钰钱钲钳钴钵钶钷钸钹钺钻钼钽钾钿铀铁铂铃铄铅铆铇铈铉铊铋铌铍铎铏铐铑铒铓铔铕铖铗铘铙铚铛铜铝铞铟铠铡铢铣铤铥铦铧铨铩铪铫铬铭铮铯铰铱铲铳铴铵银铷铸铹铺铻铼铽链铿销锁锂锃锄锅锆锇锈锉锊锋锌锍锎锏锐锑锒锓锔锕锖锗锘错锚锛锜锝锞锟锠锡锢锣锤锥锦锧锨锩锪锫锬锭键锯锰锱锲锳锴锵锶锷锸锹锺锻锼锽锾锿镀镁镂镃镄镅镆镇镈镉镊镋镌镍镎镏镐镑镒镓镔镕镖镗镘镙镚镛镜镝镞镟镠镡镢镣镤镥镦镧镨镩镪镫镬镭镮镯镰镱镲镳镴镵镶长门闩闪闫闬闭问闯闰闱闲闳间闵闶闷闸闹闺闻闼闽闾闿阀阁阂阃阄阅阆阇阈阉阊阋阌阍阎阏阐阑阒阓阔阕阖阗阘阙阚阛队阳阴阵阶际陆陇陈陉陕陦陧陨险随隐隶隽难雇雏雠雳雾霁霉霡霭靓靔静靥鞑鞒鞯鞲韦韧韨韩韪韫韬韵页顶顷顸项顺须顼顽顾顿颀颁颂颃预颅领颇颈颉颊颋颌颍颎颏颐频颒颓颔颕颖颗题颙颚颛颜额颞颟颠颡颢颣颤颥颦颧风飏飐飑飒飓飔飕飖飗飘飙飚飞飨餍饣饤饥饦饧饨饩饪饫饬饭饮饯饰饱饲饳饴饵饶饷饸饹饺饻饼饽饾饿馀馁馂馃馄馅馆馇馈馉馊馋馌馍馎馏馐馑馒馓馔馕马驭驮驯驰驱驲驳驴驵驶驷驸驹驺驻驼驽驾驿骀骁骂骃骄骅骆骇骈骉骊骋验骍骎骏骐骑骒骓骔骕骖骗骘骙骚骛骜骝骞骟骠骡骢骣骤骥骦骧髅髋髌鬓鬶魇魉鱼鱽鱾鱿鲀鲁鲂鲃鲄鲅鲆鲇鲈鲉鲊鲋鲌鲍鲎鲏鲐鲑鲒鲓鲔鲕鲖鲗鲘鲙鲚鲛鲜鲝鲞鲟鲠鲡鲢鲣鲤鲥鲦鲧鲨鲩鲪鲫鲬鲭鲮鲯鲰鲱鲲鲳鲴鲵鲶鲷鲸鲹鲺鲻鲼鲽鲾鲿鳀鳁鳂鳃鳄鳅鳆鳇鳈鳉鳊鳋鳌鳍鳎鳏鳐鳑鳒鳓鳔鳕鳖鳗鳘鳙鳚鳛鳜鳝鳞鳟鳠鳡鳢鳣鳤鸟鸠鸡鸢鸣鸤鸥鸦鸧鸨鸩鸪鸫鸬鸭鸮鸯鸰鸱鸲鸳鸴鸵鸶鸷鸸鸹鸺鸻鸼鸽鸾鸿鹀鹁鹂鹃鹄鹅鹆鹇鹈鹉鹊鹋鹌鹍鹎鹏鹐鹑鹒鹓鹔鹕鹖鹗鹘鹙鹚鹛鹜鹝鹞鹟鹠鹡鹢鹣鹤鹥鹦鹧鹨鹩鹪鹫鹬鹭鹮鹯鹰鹱鹲鹳鹴鹾麦麸麹麺麽黄黉黡黩黪黾鼋鼌鼍鼹齐齑齿龀龁龂龃龄龅龆龇龈龉龊龋龌龙龚龛龟鿎鿏鿒鿔冲";
       const S2T_DST = "傌㑶偑㑳倲㑯儸劏劃劚噚喎㘚㜄媰㜏孋㠏嵾幓㥮懤慺掆㩳撝擓擽㩜棡椲樢樫殰殨瀇濧灡澾濄瀰潚鸂燶煱獱璯䁻瞜碽磾稏穇筴籔䊷紬縳絅䋙䋚綐綵䋻䋹繿繸䍦䎱膞薵薳藭罃螮䙡襬訢鿁䜀讌貙䝼賰躎釾鏺䥱䥇鐯鐥钁䦛䦟靦騧䯀䱽鮣鰆鰌鰧䱷鳾鵁鴷鶄鶪鷉鸊龑萬與醜專業叢東絲丟兩嚴喪個豐臨為麗舉麼義烏樂喬習鄉書買亂爭於虧雲亙亞產畝親褻嚲億僅僕從侖倉儀們價眾優夥會傴傘偉傳俥俔傷倀倫傖僞佇體餘傭僉俠侶僥偵側僑儈儕儂儘俁儔儼倆儷倈儉債傾傯僂僨償儎儻儐儲儺兒兌兗黨蘭關興茲養獸囅內岡冊寫軍農馮決況凍淨悽準涼減湊凜幾鳳鳧憑凱兇擊鑿芻劃劉則剛創刪別剗剄剎劊㓨劌剴劑剮劍剝劇勸辦務勱動勵勁勞勢勳勩勻匭匱區醫華協單賣盧滷臥衛卻巹廠廳歷厲壓厭厙龎廁釐廂厴廈廚廄廝縣叄參靉靆雙發變敘疊葉號嘆嘰籲喫後嚇呂嗎噸聽啟吳吶嘸囈嘔嚦唄員咼嗆嗚詠嚨嚀噝吒諮鹹響啞噠嘵嗶噦譁噲嚌噥喲嘜嗊嘮啢嗩喚嘖嗇囀齧嘓囉嘽嘯噴嘍嚳囁噯噓嚶囑嚕囂團園囪圍圇國圖圓聖壙場壞塊堅壇壢壩塢墳墜壟壠壚壘墾堊墊埡墶壋塏堖塒壎堝塹墮壪牆壯聲殼壺壼處備復夠頭誇夾奪奩奐奮獎奧妝婦媽嫵嫗嬀姍奼婁婭嬈嬌孌娛媧嫺嫿嬰嬋嬸媼嬃嬡嬪嬙嬤孫學孿寧寶實寵審憲宮寬賓寢對尋導壽將爾塵嘗堯尷屍盡層屓屜屆屬屢屨嶼歲豈嶇崗峴嵐島巖嶺崬巋嶨嶧峽嶢嶠崢巒嶗崍嶮嶄嶸嶔嶁巔鞏巰幣帥師幃帳簾幟帶幀幫幬幘幗冪乾並廣莊慶廬廡庫應廟龐廢廎廩開異棄弒張彌弳彎彈強歸當錄彠彥彲徹徑徠禦憶懺憂愾懷態慫憮慪悵愴憐總懟懌戀恆懇惡慟懨愷惻惱惲悅愨懸慳悞憫驚懼慘懲憊愜慚憚慣慍憤憒願懾憖懣懶懍戇戔戲戧戰戩戱戶撲執擴捫掃揚擾撫拋摶摳掄搶護報擔擬攏揀擁攔擰撥擇掛摯攣掗撾撻挾撓擋撟掙擠揮撏挩撈損撿換搗據擄摑擲撣摻摜攬搵撳攙擱摟揯攪攜攝攄擺搖擯攤攖撐攆擷擼攛㩵擻攢敵敓斂斆數齋斕鬥斬斷無舊時曠暘曇暱晝曨顯晉曬曉曄暈暉暫曖術樸機殺雜權槓條來楊榪傑極構樅樞棗櫪梘棖槍楓梟櫃檸檉梔柵標棧櫛櫳棟櫨櫟欄樹棲樣欒椏橈楨檔榿橋樺檜槳樁樳夢檮棶槤檢梲欞槨槼櫝槧槶欏樿橢槮樓欖榲櫬櫚櫸樧檟檻檳櫧橫檣櫻櫫櫥櫓櫞檁歡歟歐殲歿殤殘殞殮殫殯毆毀轂畢斃氈毿氌氣氫氬氳匯漢湯洶澐溝沒灃漚瀝淪滄渢潙滬洩濘淚澩瀧瀘濼瀉潑澤涇潔灑窪浹淺漿澆湞溮濁測澮濟瀏滻渾滸濃潯濜塗湧涗濤澇淶漣潿渦溳渙滌潤澗漲澀澱淵淥漬瀆漸澠漁瀋滲溫遊灣濕濚潰濺漵漊潷滾滯灩灄滿瀅濾濫灤濱灘澦瀠瀟瀲濰潛瀦瀂瀾瀨瀕灝滅燈靈竈災燦煬爐燉煒熗點煉熾爍爛烴燭煙煩燒燁燴燙燼熱煥燜燾熅燻愛爺牘犛牽犧犢狀獷獁猶狽獮獰獨狹獅獪猙獄猻獫獵獼玀豬貓蝟獻獺璣璵瑒瑪瑋環現瑲璽琺瓏璫琿璡璉瑣瓊瑤璦璸瓔瓚甕甌電畫暢疇癤療瘧癘瘍癧瘲瘡瘋皰痾癰痙癢瘂癆瘓癇癡癉瘮瘞瘻癟癱癮癭癩癬癲皁皚皺皸盞鹽監蓋盜盤瞘眥矓著睜睞瞼瞶瞞矚矯磯礬礦碭碼磚硨硯碸礪礱礫礎硜碩硤磽磑礄確磠礙磧磣鹼禮禡禕禰禎禱禍稟祿禪離禿稈種積稱穢穠穭稅穌穩穡穭窮竊竅窵窯竄窩窺竇窶豎競篤筍筆筧箋籠籩築篳篩簹箏籌篔簽篠簡籙簀篋籜籮簞簫簣簍籃籛籬籪籟糴類秈糶糲粵糞糧糉糝餱餈緊縶縕緪糹糾紆紅紂纖紇約級紈纊紀紉緯紜紘純紕紗綱納紝縱綸紛紙紋紡紵紖紐紓線紺紲紱練組紳細織終縐絆紼絀紹繹經紿綁絨結絝繞絰絎繪給絢絳絡絕絞統綆綃絹繡綌綏絛繼綈績緒綾緓續綺緋綽鞝緄繩維綿綬繃綢綯綹綣綜綻綰綠綴緇緙緗緘緬纜緹緲緝縕繢緦綞緞緶線緱縋緩締縷編緡緣縉縛縟縝縫縗縞纏縭縊縑繽縹縵縲纓縮繆繅纈繚繕繒繮繾繰繯繳纘罌網羅罰罷羆羈羥羨翹翽翬耮耬聳恥聶聾職聹聯聵聰肅腸膚骯餚腎腫脹脅膽勝朧腖臚脛膠脈膾髒臍腦膿臠腳脫腡臉臘醃膕齶膩靦膃騰臏羶臢輿艤艦艙艫艱艷藝節羋薌蕪蘆蓯葦藶莧萇蒼苧蘇薴蘋範莖蘢蔦塋煢繭荊薦薘莢蕘蓽萴蕎薈薺蕩榮葷滎犖熒蕁藎蓀蔭蕒葒葤藥蒞萊蓮蒔萵薟獲蕕瑩鶯蓴蘀蘿螢營縈蕭薩蔥蒕蕆蕢蔣蔞醟藍薊蘺蕷鎣驀虆薔蘞藺藹薀蘄蘊藪蘚蘊櫱虜慮虛蟲虯蟣蝨雖蝦蠆蝕蟻螞蠁蠶蠔蜆蠱蠣蟶蠻蟄蛺蟯螄蠐蛻蝸蠟蠅蟈蟬蠍螻蠑螿蟎蠨釁銜補襯袞襖嫋褘襪襲襏裝襠褌褳襝褲襉褸襤襴見觀覎規覓視覘覽覺覬覡覿覥覦覯覲覷觴觸觶誾讋譽謄訁計訂訃認譏訐訌討讓訕訖託訓議訊記訒講諱謳詎訝訥許訛論訩訟諷設訪訣證詁訶評詛識詗詐訴診詆謅詞詘詔詖譯詒誆誄試詿詩詰詼誠誅詵話誕詬詮詭詢詣諍該詳詫諢詡譸誡誣語誚誤誥誘誨誑說誦誒請諸諏諾讀諑誹課諉諛誰諗調諂諒諄誶談讅誼謀諶諜謊諫諧謔謁謂諤諭諼讒諮諳諺諦謎諞諝謨讜謖謝謠謗諡謙謐謹謾謫譾謬譚譖譙讕譜譎讞譴譫讖豶貝貞負貟貢財責賢敗賬貨質販貪貧貶購貯貫貳賤賁貰貼貴貺貸貿費賀貽賊贄賈賄貲賃賂贓資賅贐賕賑賚賒賦賭齎贖賞賜贔賙賡賠賧賴賵贅賻賺賽賾贗讚贇贈贍贏贛赬趙趕趨趲躉躍蹌蹠躒踐躂蹺蹕躚躋躊蹤躓躑躡蹣躕躥躪躦軀轀車軋軌軒軑軔轉軛輪軟轟軲軻轤軸軹軼軤軫轢軺輕軾載輊轎輈輇輅較輒輔輛輦輩輝輥輞輬輟輜輳輻輯轀輸轡轅轄輾轆轍轔辭闢辯辮邊遼達遷過邁運還這進遠違連遲邇逕跡適選遜遞邐邏遺遙鄧鄺鄔郵鄒鄴鄰鬱郟鄶鄭鄆酈鄖鄲酇醞醱醬釅釃釀醞採釋裡鑑鑾鏨釒釓釔針釘釗釙釕釷釺釧釤鈒釩釣鍆釹鍚釵鈃鈣鈈鈦鉅鈍鈔鐘鈉鋇鋼鈑鈐鑰欽鈞鎢鉤鈧鈁鈥鈄鈕鈀鈺錢鉦鉗鈷鉢鈳鉕鈽鈸鉞鑽鉬鉭鉀鈿鈾鐵鉑鈴鑠鉛鉚鉋鈰鉉鉈鉍鈮鈹鐸鉶銬銠鉺鋩錏銪鋮鋏鋣鐃銍鐺銅鋁銱銦鎧鍘銖銑鋌銩銛鏵銓鎩鉿銚鉻銘錚銫鉸銥鏟銃鐋銨銀銣鑄鐒鋪鋙錸鋱鏈鏗銷鎖鋰鋥鋤鍋鋯鋨鏽銼鋝鋒鋅鋶鐦鐧銳銻鋃鋟鋦錒錆鍺鍩錯錨錛錡鍀錁錕錩錫錮鑼錘錐錦鑕鍁錈鍃錇錟錠鍵鋸錳錙鍥鍈鍇鏘鍶鍔鍤鍬鍾鍛鎪鍠鍰鎄鍍鎂鏤鎡鐨鎇鏌鎮鎛鎘鑷钂鐫鎳鎿鎦鎬鎊鎰鎵鑌鎔鏢鏜鏝鏍鏰鏞鏡鏑鏃鏇鏐鐔钁鐐鏷鑥鐓鑭鐠鑹鏹鐙鑊鐳鐶鐲鐮鐿鑔鑣鑞鑱鑲長門閂閃閆閈閉問闖閏闈閒閎間閔閌悶閘鬧閨聞闥閩閭闓閥閣閡閫鬮閱閬闍閾閹閶鬩閿閽閻閼闡闌闃闠闊闋闔闐闒闕闞闤隊陽陰陣階際陸隴陳陘陝隯隉隕險隨隱隸雋難僱雛讎靂霧霽黴霢靄靚靝靜靨韃鞽韉韝韋韌韍韓韙韞韜韻頁頂頃頇項順須頊頑顧頓頎頒頌頏預顱領頗頸頡頰頲頜潁熲頦頤頻頮頹頷頴穎顆題顒顎顓顏額顳顢顛顙顥纇顫顬顰顴風颺颭颮颯颶颸颼颻飀飄飆飈飛饗饜飠飣飢飥餳飩餼飪飫飭飯飲餞飾飽飼飿飴餌饒餉餄餎餃餏餅餑餖餓餘餒餕餜餛餡館餷饋餶餿饞饁饃餺餾饈饉饅饊饌饢馬馭馱馴馳驅馹駁驢駔駛駟駙駒騶駐駝駑駕驛駘驍罵駰驕驊駱駭駢驫驪騁驗騂駸駿騏騎騍騅騌驌驂騙騭騤騷騖驁騮騫騸驃騾驄驏驟驥驦驤髏髖髕鬢鬹魘魎魚魛魢魷魨魯魴䰾魺鮁鮃鮎鱸鮋鮓鮒鮊鮑鱟鮍鮐鮭鮚鮳鮪鮞鮦鰂鮜鱠鱭鮫鮮鮺鯗鱘鯁鱺鰱鰹鯉鰣鰷鯀鯊鯇鮶鯽鯒鯖鯪鯕鯫鯡鯤鯧鯝鯢鯰鯛鯨鰺鯴鯔鱝鰈鰏鱨鯷鰮鰃鰓鱷鰍鰒鰉鰁鱂鯿鰠鰲鰭鰨鰥鰩鰟鰜鰳鰾鱈鱉鰻鰵鱅䲁鰼鱖鱔鱗鱒鱯鱤鱧鱣䲘鳥鳩雞鳶鳴鳲鷗鴉鶬鴇鴆鴣鶇鸕鴨鴞鴦鴒鴟鴝鴛鷽鴕鷥鷙鴯鴰鵂鴴鵃鴿鸞鴻鵐鵓鸝鵑鵠鵝鵒鷳鵜鵡鵲鶓鵪鵾鵯鵬鵮鶉鶊鵷鷫鶘鶡鶚鶻鶖鷀鶥鶩鷊鷂鶲鶹鶺鷁鶼鶴鷖鸚鷓鷚鷯鷦鷲鷸鷺䴉鸇鷹鸌鸏鸛鸘鹺麥麩麴麪麼黃黌黶黷黲黽黿鼂鼉鼴齊齏齒齔齕齗齟齡齙齠齜齦齬齪齲齷龍龔龕龜䃮䥑鿓鎶沖";
@@ -2475,9 +2867,16 @@
       const state = {
         items: [],
         deletedIds: {},
-        activeTab: 'watching', // watching | completed | plan | overview
+        opedItems: [],
+        deletedOpedIds: {},
+        activeTab: 'watching', // watching | completed | plan | overview | oped
         searchQuery: '',
         weekdayFilter: 'all', // all | today | 週一..週日
+        opedFilter: 'all', // all | liked | OP | ED | other
+        opedIndexLoaded: false,
+        opedIndexLoading: false,
+        opedIndexMeta: null,
+        opedIndexEntries: [],
         sortBy: 'updated', // updated | season | title | behind
         collapsedSeasons: new Set(),
         isSyncing: false,
@@ -2531,7 +2930,8 @@
           watching: document.getElementById('count-watching'),
           completed: document.getElementById('count-completed'),
           plan: document.getElementById('count-plan'),
-          overview: document.getElementById('count-overview')
+          overview: document.getElementById('count-overview'),
+          oped: document.getElementById('count-oped')
         },
         // Add/Edit Modal
         animeModal: document.getElementById('animeModal'),
@@ -2583,6 +2983,25 @@
         btnCopyMobileLink: document.getElementById('btnCopyMobileLink'),
         btnCloudDisconnect: document.getElementById('btnCloudDisconnect'),
         btnCloudConnect: document.getElementById('btnCloudConnect'),
+        // OP/ED Modal
+        opedModal: document.getElementById('opedModal'),
+        opedModalTitle: document.getElementById('opedModalTitle'),
+        opedForm: document.getElementById('opedForm'),
+        opedSearchInput: document.getElementById('opedSearchInput'),
+        btnOpedSearch: document.getElementById('btnOpedSearch'),
+        opedSearchStatus: document.getElementById('opedSearchStatus'),
+        opedResultsList: document.getElementById('opedResultsList'),
+        opedCoverPreview: document.getElementById('opedCoverPreview'),
+        opedFieldId: document.getElementById('opedFieldId'),
+        opedFieldAnimeTitle: document.getElementById('opedFieldAnimeTitle'),
+        opedFieldJpTitle: document.getElementById('opedFieldJpTitle'),
+        opedFieldSeason: document.getElementById('opedFieldSeason'),
+        opedFieldType: document.getElementById('opedFieldType'),
+        opedFieldSongName: document.getElementById('opedFieldSongName'),
+        opedFieldSinger: document.getElementById('opedFieldSinger'),
+        opedFieldYoutube: document.getElementById('opedFieldYoutube'),
+        opedFieldCover: document.getElementById('opedFieldCover'),
+        opedFieldLiked: document.getElementById('opedFieldLiked'),
         // Toast
         toastContainer: document.getElementById('toastContainer')
       };
@@ -2686,31 +3105,90 @@
           state.deletedIds = {};
         }
 
+        let needInitialSave = false;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) {
             state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
-            saveItems(false, false);
-            return;
-          }
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            const sampleDayMap = new Map(INITIAL_SAMPLE_DATA.map((s) => [s.id, s.airingDay]));
-            state.items = parsed.map((entry) => {
-              const clean = sanitizeAnimeItem(entry);
-              if (!clean.airingDay && sampleDayMap.get(clean.id)) {
-                clean.airingDay = sampleDayMap.get(clean.id);
-              }
-              return clean;
-            });
+            needInitialSave = true;
           } else {
-            state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
-            saveItems(false, false);
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              const sampleDayMap = new Map(INITIAL_SAMPLE_DATA.map((s) => [s.id, s.airingDay]));
+              state.items = parsed.map((entry) => {
+                const clean = sanitizeAnimeItem(entry);
+                if (!clean.airingDay && sampleDayMap.get(clean.id)) {
+                  clean.airingDay = sampleDayMap.get(clean.id);
+                }
+                return clean;
+              });
+            } else {
+              state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
+              needInitialSave = true;
+            }
           }
         } catch (err) {
           console.error('Failed to load localStorage:', err);
           state.items = INITIAL_SAMPLE_DATA.map((x) => sanitizeAnimeItem(x));
         }
+
+        // Load OP/ED tombstones & items
+        try {
+          const rawOpedDel = localStorage.getItem(STORAGE_OPED_DELETED_KEY);
+          if (rawOpedDel) {
+            const parsedOpedDel = JSON.parse(rawOpedDel);
+            if (parsedOpedDel && typeof parsedOpedDel === 'object' && !Array.isArray(parsedOpedDel)) {
+              state.deletedOpedIds = parsedOpedDel;
+            }
+          }
+        } catch {
+          state.deletedOpedIds = {};
+        }
+
+        try {
+          const rawOped = localStorage.getItem(STORAGE_OPED_KEY);
+          if (!rawOped) {
+            state.opedItems = INITIAL_OPED_SAMPLE_DATA.map((x) => sanitizeOpedItem(x));
+            localStorage.setItem(STORAGE_OPED_KEY, JSON.stringify(state.opedItems));
+          } else {
+            const parsedOped = JSON.parse(rawOped);
+            if (Array.isArray(parsedOped)) {
+              state.opedItems = parsedOped.map((x) => sanitizeOpedItem(x));
+            } else {
+              state.opedItems = INITIAL_OPED_SAMPLE_DATA.map((x) => sanitizeOpedItem(x));
+            }
+          }
+        } catch (err) {
+          console.error('Failed to load OP/ED localStorage:', err);
+          state.opedItems = INITIAL_OPED_SAMPLE_DATA.map((x) => sanitizeOpedItem(x));
+        }
+
+        if (needInitialSave) {
+          saveItems(false, false);
+        }
+      }
+
+      function generateOpedId() {
+        return 'oped-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function sanitizeOpedItem(raw) {
+        const createdAt = raw.createdAt || new Date().toISOString();
+        const typeStr = String(raw.type || 'OP').trim().toUpperCase() || 'OP';
+        return {
+          id: raw.id ? String(raw.id) : generateOpedId(),
+          animeTitle: String(raw.animeTitle || '未命名動畫').trim(),
+          jpTitle: String(raw.jpTitle || '').trim(),
+          cover: upgradeImageUrl(raw.cover || ''),
+          season: String(raw.season || '').trim(),
+          type: typeStr,
+          songName: String(raw.songName || '未命名歌曲').trim(),
+          singer: String(raw.singer || '').trim(),
+          youtubeUrl: String(raw.youtubeUrl || '').trim(),
+          liked: Boolean(raw.liked),
+          createdAt,
+          updatedAt: raw.updatedAt || createdAt
+        };
       }
 
       function sanitizeAnimeItem(raw) {
@@ -2744,6 +3222,8 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
           localStorage.setItem(STORAGE_DELETED_KEY, JSON.stringify(state.deletedIds));
+          localStorage.setItem(STORAGE_OPED_KEY, JSON.stringify(state.opedItems));
+          localStorage.setItem(STORAGE_OPED_DELETED_KEY, JSON.stringify(state.deletedOpedIds));
           if (updateMeta) {
             const now = new Date();
             const hh = String(now.getHours()).padStart(2, '0');
@@ -2810,6 +3290,7 @@
         dom.counts.completed.textContent = state.items.filter((i) => i.status === 'completed').length;
         dom.counts.plan.textContent = state.items.filter((i) => i.status === 'plan').length;
         dom.counts.overview.textContent = state.items.length;
+        if (dom.counts.oped) dom.counts.oped.textContent = state.opedItems.length;
       }
 
       function render() {
@@ -2820,6 +3301,16 @@
           btn.classList.toggle('active', isActive);
           btn.setAttribute('aria-selected', String(isActive));
         });
+
+        // Update search box placeholder contextually
+        dom.globalSearchInput.placeholder = state.activeTab === 'oped'
+          ? '搜尋動畫、歌名、歌手…'
+          : '搜尋標題、季度、評級…';
+
+        if (state.activeTab === 'oped') {
+          renderOpedTab();
+          return;
+        }
 
         const items = getFilteredItems(state.activeTab);
 
@@ -3275,6 +3766,235 @@
       }
 
       /* ========================================
+         OP/ED Tab Rendering
+      ======================================== */
+      function getOpedTypeCategory(typeStr) {
+        const up = String(typeStr || '').trim().toUpperCase();
+        if (up.startsWith('OP')) return 'OP';
+        if (up.startsWith('ED')) return 'ED';
+        return 'other';
+      }
+
+      function getOpedTypeBadgeClass(typeStr) {
+        const cat = getOpedTypeCategory(typeStr);
+        if (cat === 'OP') return 'oped-type-op';
+        if (cat === 'ED') return 'oped-type-ed';
+        return 'oped-type-other';
+      }
+
+      function opedTypeSortRank(typeStr) {
+        const up = String(typeStr || '').trim().toUpperCase();
+        if (up.startsWith('OP')) return 1;
+        if (up.startsWith('ED')) return 2;
+        return 3;
+      }
+
+      function getFilteredOpedItems() {
+        const q = normalizeText(state.searchQuery);
+        let list = [...state.opedItems];
+
+        if (state.opedFilter === 'liked') {
+          list = list.filter((x) => x.liked);
+        } else if (state.opedFilter === 'OP' || state.opedFilter === 'ED' || state.opedFilter === 'other') {
+          list = list.filter((x) => getOpedTypeCategory(x.type) === state.opedFilter);
+        }
+
+        if (q) {
+          list = list.filter((item) => {
+            const hay = normalizeText(`${item.animeTitle} ${item.jpTitle} ${item.songName} ${item.singer} ${item.type} ${item.season}`);
+            return hay.includes(q);
+          });
+        }
+
+        list.sort((a, b) => {
+          const sDiff = seasonSortScore(b.season) - seasonSortScore(a.season);
+          if (sDiff !== 0) return sDiff;
+          const aDiff = a.animeTitle.localeCompare(b.animeTitle, 'zh-Hant');
+          if (aDiff !== 0) return aDiff;
+          const tDiff = opedTypeSortRank(a.type) - opedTypeSortRank(b.type);
+          if (tDiff !== 0) return tDiff;
+          return a.type.localeCompare(b.type, 'en');
+        });
+
+        return list;
+      }
+
+      function buildOpedFilterBarHtml() {
+        const total = state.opedItems.length;
+        const likedCount = state.opedItems.filter((x) => x.liked).length;
+        const opCount = state.opedItems.filter((x) => getOpedTypeCategory(x.type) === 'OP').length;
+        const edCount = state.opedItems.filter((x) => getOpedTypeCategory(x.type) === 'ED').length;
+        const otherCount = total - opCount - edCount;
+
+        const pills = [
+          { key: 'all', label: '全部歌曲', count: total },
+          { key: 'liked', label: '❤️ 喜歡', count: likedCount },
+          { key: 'OP', label: 'OP 片頭曲', count: opCount },
+          { key: 'ED', label: 'ED 片尾曲', count: edCount },
+          { key: 'other', label: '其他 (IN/TM)', count: otherCount }
+        ];
+
+        return `
+          <div class="weekday-filter-bar" role="group" aria-label="OP/ED 篩選">
+            <span class="weekday-filter-label">篩選</span>
+            ${pills.map((p) => `
+              <button type="button" class="weekday-pill ${state.opedFilter === p.key ? 'active' : ''}" data-action="filter-oped" data-filter="${p.key}">
+                <span>${p.label}</span>
+                ${p.count > 0 ? `<span class="weekday-pill-count">${p.count}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderOpedTab() {
+        const items = getFilteredOpedItems();
+        const { grouped, sortedSeasons } = groupItemsBySeason(items);
+        const likedTotal = items.filter((x) => x.liked).length;
+
+        dom.sectionSummary.innerHTML = `<span><strong>新番 OP/ED 歌單</strong> · 共 ${items.length} 首（${sortedSeasons.length} 個季度 · ❤️ 喜歡 ${likedTotal} 首）</span>`;
+        dom.sectionActions.innerHTML = `
+          <button type="button" class="btn btn-primary" style="height:30px;font-size:0.78rem;padding:0 11px;" id="btnAddOpedInline">+ 新增 OP/ED</button>
+          ${sortedSeasons.length > 0 ? `
+            <button type="button" class="btn btn-ghost" style="height:30px;font-size:0.78rem;" id="btnExpandAllOped">全部展開</button>
+            <button type="button" class="btn btn-ghost" style="height:30px;font-size:0.78rem;" id="btnCollapseAllOped">全部收合</button>
+          ` : ''}
+        `;
+
+        document.getElementById('btnAddOpedInline')?.addEventListener('click', () => openOpedModal(null));
+        if (sortedSeasons.length > 0) {
+          document.getElementById('btnExpandAllOped')?.addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.delete(seasonCollapseKey('oped', s)));
+            render();
+          });
+          document.getElementById('btnCollapseAllOped')?.addEventListener('click', () => {
+            sortedSeasons.forEach((s) => state.collapsedSeasons.add(seasonCollapseKey('oped', s)));
+            render();
+          });
+        }
+
+        const filterBarHtml = buildOpedFilterBarHtml();
+
+        if (items.length === 0) {
+          const emptyMsg = state.searchQuery
+            ? `找不到符合「${escapeHtml(state.searchQuery)}」的 OP/ED 歌曲。`
+            : (state.opedFilter !== 'all'
+              ? '此篩選分類目前沒有符合的歌曲，可切回「全部歌曲」檢視。'
+              : '點擊「+ 新增 OP/ED」即可從 ACG Secrets.HK 搜尋並收錄喜愛的新番主題曲。');
+          dom.viewRoot.innerHTML = `
+            ${filterBarHtml}
+            <div class="empty-state">
+              <h3>目前沒有 OP/ED 紀錄</h3>
+              <p>${emptyMsg}</p>
+            </div>
+          `;
+          return;
+        }
+
+        const html = sortedSeasons.map((season) => {
+          const groupItems = grouped.get(season);
+          const likedInGroup = groupItems.filter((x) => x.liked).length;
+          const isCollapsed = state.collapsedSeasons.has(seasonCollapseKey('oped', season));
+
+          const rowsHtml = groupItems.map((item) => {
+            const typeClass = getOpedTypeBadgeClass(item.type);
+            return `
+              <tr>
+                <td style="width:66px;">
+                  ${item.cover
+                    ? `<img class="table-thumb" src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.animeTitle)}" loading="lazy" referrerPolicy="no-referrer" />`
+                    : `<div class="table-thumb" style="display:grid;place-items:center;font-size:0.65rem;color:var(--ink-muted);">無圖</div>`}
+                </td>
+                <td>
+                  <div class="table-title-main">${escapeHtml(item.animeTitle)}</div>
+                  ${item.jpTitle ? `<div class="table-title-sub">${escapeHtml(item.jpTitle)}</div>` : ''}
+                </td>
+                <td style="width:80px;">
+                  <span class="oped-type-badge ${typeClass}">${escapeHtml(item.type)}</span>
+                </td>
+                <td>
+                  <div class="oped-song-cell">
+                    <span class="oped-song-name">${escapeHtml(item.songName)}</span>
+                    ${item.youtubeUrl ? `
+                      <a class="oped-yt-link" href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener noreferrer" title="在 YouTube 試聽">
+                        ▶ YouTube 試聽
+                      </a>
+                    ` : ''}
+                  </div>
+                </td>
+                <td class="oped-singer-cell">
+                  ${item.singer ? escapeHtml(item.singer) : '<span style="color:var(--ink-muted);">—</span>'}
+                </td>
+                <td style="width:76px;text-align:center;">
+                  <button
+                    type="button"
+                    class="heart-btn ${item.liked ? 'is-liked' : ''}"
+                    data-action="toggle-oped-heart"
+                    data-id="${escapeHtml(item.id)}"
+                    aria-pressed="${item.liked ? 'true' : 'false'}"
+                    title="${item.liked ? '取消喜歡' : '點選加入喜歡'}"
+                    aria-label="${item.liked ? '取消喜歡' : '喜歡'} ${escapeHtml(item.songName)}"
+                  >
+                    <span class="heart-icon" aria-hidden="true">${item.liked ? '❤️' : '♡'}</span>
+                  </button>
+                </td>
+                <td style="width:84px;text-align:right;white-space:nowrap;">
+                  <button type="button" class="icon-btn" data-action="edit-oped" data-id="${escapeHtml(item.id)}" title="編輯" aria-label="編輯 ${escapeHtml(item.songName)}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn danger" data-action="delete-oped" data-id="${escapeHtml(item.id)}" title="刪除" aria-label="刪除 ${escapeHtml(item.songName)}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          return `
+            <section class="season-group ${isCollapsed ? 'collapsed' : ''}" data-season-group="${escapeHtml(season)}">
+              <button type="button" class="season-group-header" data-action="toggle-season" data-season="${escapeHtml(season)}" aria-expanded="${!isCollapsed}">
+                <span class="season-group-title">
+                  <svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>${escapeHtml(season)}</span>
+                </span>
+                <span class="season-group-stats">
+                  <span>共 ${groupItems.length} 首</span>
+                  <span>·</span>
+                  <span>❤️ ${likedInGroup} 首</span>
+                </span>
+              </button>
+              <div class="season-group-body oped-table-wrap">
+                <table class="overview-table oped-table">
+                  <thead>
+                    <tr>
+                      <th>封面</th>
+                      <th>動畫名稱</th>
+                      <th>OP/ED</th>
+                      <th>歌名</th>
+                      <th>歌手</th>
+                      <th style="text-align:center;">評級</th>
+                      <th style="text-align:right;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        dom.viewRoot.innerHTML = `${filterBarHtml}<div class="overview-wrap">${html}</div>`;
+      }
+
+      /* ========================================
          Card & Overview Event Delegation
       ======================================== */
       dom.viewRoot.addEventListener('click', (e) => {
@@ -3285,6 +4005,45 @@
         if (action === 'filter-weekday') {
           state.weekdayFilter = target.dataset.day || 'all';
           render();
+          return;
+        }
+
+        if (action === 'filter-oped') {
+          state.opedFilter = target.dataset.filter || 'all';
+          render();
+          return;
+        }
+
+        if (action === 'toggle-oped-heart') {
+          const opedId = target.dataset.id;
+          const track = state.opedItems.find((x) => x.id === opedId);
+          if (!track) return;
+          track.liked = !track.liked;
+          track.updatedAt = new Date().toISOString();
+          saveItems();
+          render();
+          showToast(track.liked ? `❤️ 已喜歡《${track.songName}》` : `已取消喜歡《${track.songName}》`, track.liked ? 'success' : 'info');
+          return;
+        }
+
+        if (action === 'edit-oped') {
+          const opedId = target.dataset.id;
+          const track = state.opedItems.find((x) => x.id === opedId);
+          if (track) openOpedModal(track);
+          return;
+        }
+
+        if (action === 'delete-oped') {
+          const opedId = target.dataset.id;
+          const track = state.opedItems.find((x) => x.id === opedId);
+          if (!track) return;
+          if (confirm(`確定要刪除《${track.animeTitle}》${track.type}「${track.songName}」嗎？`)) {
+            state.opedItems = state.opedItems.filter((x) => x.id !== opedId);
+            state.deletedOpedIds[opedId] = new Date().toISOString();
+            saveItems();
+            render();
+            showToast(`已刪除《${track.songName}》`);
+          }
           return;
         }
 
@@ -4456,9 +5215,10 @@
       function exportBackupJson() {
         const payload = {
           app: 'Anime Tracker (追番紀錄)',
-          version: 1,
+          version: 2,
           exportedAt: new Date().toISOString(),
-          items: state.items
+          items: state.items,
+          opedItems: state.opedItems
         };
         const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -4469,7 +5229,7 @@
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        showToast(`已匯出 ${state.items.length} 筆追番備份 JSON`, 'success');
+        showToast(`已匯出 ${state.items.length} 部動畫與 ${state.opedItems.length} 首 OP/ED 備份 JSON`, 'success');
       }
 
       function handleImportFile(file) {
@@ -4483,23 +5243,34 @@
               throw new Error('JSON 格式不符（找不到動畫陣列）');
             }
             const sanitized = incomingRaw.map(sanitizeAnimeItem);
+            const incomingOped = Array.isArray(parsed?.opedItems) ? parsed.opedItems.map(sanitizeOpedItem) : null;
+            const opedNotice = incomingOped ? `與 ${incomingOped.length} 首 OP/ED 歌曲` : '';
             const replaceAll = confirm(
-              `檔案內共有 ${sanitized.length} 筆動畫紀錄。\n\n按「確定」將【覆蓋】目前全部資料；\n按「取消」將【合併】加入現有資料（依 ID / 標題去重）。`
+              `檔案內共有 ${sanitized.length} 筆動畫紀錄${opedNotice}。\n\n按「確定」將【覆蓋】目前全部資料；\n按「取消」將【合併】加入現有資料（依 ID 去重）。`
             );
 
             if (replaceAll) {
               state.items = sanitized;
+              if (incomingOped) state.opedItems = incomingOped;
             } else {
               const map = new Map(state.items.map((x) => [x.id, x]));
               for (const item of sanitized) {
                 map.set(item.id, item);
               }
               state.items = Array.from(map.values());
+
+              if (incomingOped) {
+                const opedMap = new Map(state.opedItems.map((x) => [x.id, x]));
+                for (const track of incomingOped) {
+                  opedMap.set(track.id, track);
+                }
+                state.opedItems = Array.from(opedMap.values());
+              }
             }
 
             saveItems();
             render();
-            showToast(`成功匯入 ${sanitized.length} 筆動畫資料`, 'success');
+            showToast(`成功匯入 ${sanitized.length} 筆動畫資料${opedNotice}`, 'success');
           } catch (err) {
             console.error('Import JSON error:', err);
             showToast(`匯入失敗：${err.message}`, 'error');
@@ -4538,7 +5309,13 @@
 
       // Top action buttons
       dom.btnSyncEpisodes.addEventListener('click', syncWatchingEpisodes);
-      dom.btnAddNew.addEventListener('click', () => openAnimeModal(null, state.activeTab === 'overview' ? 'watching' : state.activeTab));
+      dom.btnAddNew.addEventListener('click', () => {
+        if (state.activeTab === 'oped') {
+          openOpedModal(null);
+        } else {
+          openAnimeModal(null, state.activeTab === 'overview' ? 'watching' : state.activeTab);
+        }
+      });
       dom.btnExportJson.addEventListener('click', exportBackupJson);
       dom.btnImportJson.addEventListener('click', () => dom.importFileInput.click());
       dom.importFileInput.addEventListener('change', (e) => handleImportFile(e.target.files?.[0]));
@@ -4595,6 +5372,328 @@
         dom.fieldCover.value = nextUrl;
         updateFormCoverPreview(nextUrl);
         dom.btnSwitchAnilistCover.textContent = usingAnilist ? '改用 AniList 海報' : '改回 Yuc 封面';
+      });
+
+
+      /* ========================================
+         OP/ED Modal & ACG Secrets.HK Search Engine
+      ======================================== */
+      function updateOpedCoverPreview(url) {
+        const clean = upgradeImageUrl(url);
+        if (clean) {
+          dom.opedCoverPreview.innerHTML = `<img src="${escapeHtml(clean)}" alt="封面預覽" referrerPolicy="no-referrer" />`;
+        } else {
+          dom.opedCoverPreview.innerHTML = '<span>封面預覽<br/>4 : 5</span>';
+        }
+      }
+
+      function openOpedModal(track = null) {
+        dom.opedForm.reset();
+        dom.opedSearchInput.value = '';
+        dom.opedResultsList.innerHTML = '';
+        dom.opedResultsList.classList.remove('visible');
+
+        if (track) {
+          dom.opedModalTitle.textContent = '編輯 OP/ED 紀錄';
+          dom.opedFieldId.value = track.id;
+          dom.opedFieldAnimeTitle.value = track.animeTitle || '';
+          dom.opedFieldJpTitle.value = track.jpTitle || '';
+          dom.opedFieldSeason.value = track.season || '';
+          dom.opedFieldType.value = track.type || 'OP';
+          dom.opedFieldSongName.value = track.songName || '';
+          dom.opedFieldSinger.value = track.singer || '';
+          dom.opedFieldYoutube.value = track.youtubeUrl || '';
+          dom.opedFieldCover.value = track.cover || '';
+          dom.opedFieldLiked.checked = Boolean(track.liked);
+          updateOpedCoverPreview(track.cover);
+        } else {
+          dom.opedModalTitle.textContent = '新增 OP/ED 紀錄';
+          dom.opedFieldId.value = '';
+          dom.opedFieldType.value = 'OP';
+          dom.opedFieldLiked.checked = false;
+          updateOpedCoverPreview('');
+        }
+
+        dom.opedModal.classList.add('open');
+        ensureOpedIndexLoaded();
+        setTimeout(() => {
+          if (!track) dom.opedSearchInput.focus();
+          else dom.opedFieldSongName.focus();
+        }, 60);
+      }
+
+      async function ensureOpedIndexLoaded() {
+        if (state.opedIndexLoaded) {
+          const meta = state.opedIndexMeta;
+          if (meta) {
+            dom.opedSearchStatus.innerHTML = `<span>已載入 ACG Secrets.HK 資料庫：共 <strong>${meta.count}</strong> 首 OP/ED（涵蓋 ${meta.seasons.length} 個季度）</span>`;
+          }
+          return true;
+        }
+        if (state.opedIndexLoading) return false;
+        state.opedIndexLoading = true;
+        dom.opedSearchStatus.innerHTML = `<span class="spinner"></span><span>正在載入 ACG Secrets.HK 新番 OP/ED 資料庫…</span>`;
+
+        const loadViaScript = () => new Promise((resolve, reject) => {
+          if (window.__OPED_INDEX_DATA__) return resolve(window.__OPED_INDEX_DATA__);
+          const s = document.createElement('script');
+          s.src = './data/oped-index.js';
+          s.async = true;
+          s.onload = () => window.__OPED_INDEX_DATA__ ? resolve(window.__OPED_INDEX_DATA__) : reject(new Error('腳本未載入資料'));
+          s.onerror = () => reject(new Error('無法載入本地資料庫腳本'));
+          document.head.appendChild(s);
+        });
+
+        try {
+          let data = window.__OPED_INDEX_DATA__ || null;
+          if (!data) {
+            try {
+              const res = await fetch(OPED_INDEX_URL);
+              if (res.ok) data = await res.json();
+            } catch {}
+          }
+          if (!data) {
+            data = await loadViaScript();
+          }
+          const songs = Array.isArray(data?.songs) ? data.songs : [];
+          state.opedIndexEntries = songs.map((s) => ({
+            season: String(s.s || ''),
+            animeTitle: String(s.a || ''),
+            jpTitle: String(s.j || ''),
+            aliases: String(s.al || ''),
+            cover: String(s.c || ''),
+            type: String(s.t || 'OP'),
+            songName: String(s.n || ''),
+            singer: String(s.g || ''),
+            youtubeUrl: String(s.y || ''),
+            searchKey: normalizeText(`${s.a || ''} ${s.j || ''} ${s.al || ''} ${s.n || ''} ${s.g || ''} ${s.s || ''} ${s.t || ''}`)
+          }));
+          state.opedIndexMeta = {
+            count: state.opedIndexEntries.length,
+            seasons: Array.isArray(data?.seasons) ? data.seasons : [],
+            updatedAt: data?.updatedAt || ''
+          };
+          state.opedIndexLoaded = true;
+          dom.opedSearchStatus.innerHTML = `<span>已載入 ACG Secrets.HK 資料庫：共 <strong>${state.opedIndexEntries.length}</strong> 首 OP/ED（涵蓋 ${state.opedIndexMeta.seasons.length} 個季度）</span>`;
+          return true;
+        } catch (err) {
+          console.error('Failed to load OP/ED index:', err);
+          dom.opedSearchStatus.innerHTML = `<span style="color:var(--akane);">無法載入 ACG Secrets.HK OP/ED 資料庫（${escapeHtml(err.message)}），您仍可手動填寫下方欄位。</span>`;
+          return false;
+        } finally {
+          state.opedIndexLoading = false;
+        }
+      }
+
+      function isOpedAlreadySaved(entry) {
+        const targetAnime = normalizeText(entry.animeTitle);
+        const targetSong = normalizeText(entry.songName);
+        const targetType = String(entry.type || '').trim().toUpperCase();
+        return state.opedItems.some((x) =>
+          normalizeText(x.animeTitle) === targetAnime &&
+          normalizeText(x.songName) === targetSong &&
+          String(x.type || '').trim().toUpperCase() === targetType
+        );
+      }
+
+      async function performOpedSearch() {
+        const rawQuery = dom.opedSearchInput.value.trim();
+        if (!rawQuery) {
+          dom.opedResultsList.classList.remove('visible');
+          dom.opedResultsList.innerHTML = '';
+          return;
+        }
+
+        const loaded = await ensureOpedIndexLoaded();
+        if (!loaded) return;
+
+        const normQ = normalizeText(rawQuery);
+        const tokens = rawQuery.split(/\s+/).map(normalizeText).filter(Boolean);
+
+        const matches = state.opedIndexEntries
+          .filter((entry) => {
+            if (tokens.length <= 1) return entry.searchKey.includes(normQ);
+            return tokens.every((tk) => entry.searchKey.includes(tk));
+          })
+          .slice(0, 30);
+
+        if (matches.length === 0) {
+          dom.opedResultsList.innerHTML = `
+            <div style="padding:14px;font-size:0.82rem;color:var(--ink-secondary);text-align:center;">
+              在 ACG Secrets.HK（${state.opedIndexEntries.length} 首）中找不到「${escapeHtml(rawQuery)}」，可嘗試改用日文原名、歌手名或簡短關鍵字。
+            </div>
+          `;
+          dom.opedResultsList.classList.add('visible');
+          return;
+        }
+
+        dom.opedResultsList._results = matches;
+        dom.opedResultsList.innerHTML = matches.map((m, idx) => {
+          const typeClass = getOpedTypeBadgeClass(m.type);
+          const already = isOpedAlreadySaved(m);
+          return `
+            <div class="oped-result-row">
+              <button type="button" class="oped-result-main" data-oped-result-index="${idx}" title="點擊自動帶入表單">
+                ${m.cover
+                  ? `<img class="yuc-result-thumb" src="${escapeHtml(m.cover)}" alt="" loading="lazy" referrerPolicy="no-referrer" />`
+                  : `<div class="yuc-result-thumb" style="display:grid;place-items:center;font-size:0.65rem;color:var(--ink-muted);">無圖</div>`}
+                <div class="yuc-result-info">
+                  <div class="oped-result-title-line">
+                    <span class="oped-type-badge ${typeClass}" style="font-size:0.66rem;padding:1px 6px;min-width:36px;">${escapeHtml(m.type)}</span>
+                    <span class="yuc-result-title" style="margin:0;">${escapeHtml(m.songName)}</span>
+                  </div>
+                  <div class="yuc-result-sub">
+                    ${escapeHtml(m.animeTitle)}${m.singer ? ` · 歌手：${escapeHtml(m.singer)}` : ''}
+                  </div>
+                  <div class="yuc-result-tags">
+                    <span class="yuc-tag source-yuc">ACG Secrets.HK</span>
+                    ${m.season ? `<span class="yuc-tag">${escapeHtml(m.season)}</span>` : ''}
+                    ${m.youtubeUrl ? `<span class="yuc-tag">▶ 含 YouTube</span>` : ''}
+                  </div>
+                </div>
+              </button>
+              <button
+                type="button"
+                class="oped-quick-add-btn ${already ? 'is-added' : ''}"
+                data-oped-quick-add="${idx}"
+                ${already ? 'disabled' : ''}
+              >
+                ${already ? '✓ 已收錄' : '+ 直接加入'}
+              </button>
+            </div>
+          `;
+        }).join('');
+        dom.opedResultsList.classList.add('visible');
+      }
+
+      function fillOpedFormFromEntry(entry) {
+        dom.opedFieldAnimeTitle.value = entry.animeTitle || '';
+        dom.opedFieldJpTitle.value = entry.jpTitle || '';
+        dom.opedFieldSeason.value = entry.season || '';
+        dom.opedFieldType.value = entry.type || 'OP';
+        dom.opedFieldSongName.value = entry.songName || '';
+        dom.opedFieldSinger.value = entry.singer || '';
+        dom.opedFieldYoutube.value = entry.youtubeUrl || '';
+        dom.opedFieldCover.value = entry.cover || '';
+        updateOpedCoverPreview(entry.cover);
+        dom.opedResultsList.classList.remove('visible');
+        showToast(`已帶入《${entry.animeTitle}》${entry.type}「${entry.songName}」`, 'success');
+      }
+
+      function quickAddOpedEntry(entry, btnEl) {
+        if (isOpedAlreadySaved(entry)) {
+          showToast(`《${entry.songName}》已在您的 OP/ED 清單中`, 'info');
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        const newTrack = sanitizeOpedItem({
+          id: generateOpedId(),
+          animeTitle: entry.animeTitle,
+          jpTitle: entry.jpTitle,
+          cover: entry.cover,
+          season: entry.season,
+          type: entry.type,
+          songName: entry.songName,
+          singer: entry.singer,
+          youtubeUrl: entry.youtubeUrl,
+          liked: false,
+          createdAt: nowIso,
+          updatedAt: nowIso
+        });
+        state.opedItems.unshift(newTrack);
+        saveItems();
+        render();
+        if (btnEl) {
+          btnEl.textContent = '✓ 已收錄';
+          btnEl.classList.add('is-added');
+          btnEl.disabled = true;
+        }
+        showToast(`已加入《${newTrack.animeTitle}》${newTrack.type}「${newTrack.songName}」`, 'success');
+      }
+
+      // OP/ED Modal Event Bindings
+      let opedDebounceTimer = null;
+      dom.opedSearchInput.addEventListener('input', () => {
+        clearTimeout(opedDebounceTimer);
+        if (!dom.opedSearchInput.value.trim()) {
+          dom.opedResultsList.classList.remove('visible');
+          return;
+        }
+        opedDebounceTimer = setTimeout(performOpedSearch, 240);
+      });
+
+      dom.opedSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(opedDebounceTimer);
+          performOpedSearch();
+        }
+      });
+
+      dom.btnOpedSearch.addEventListener('click', () => {
+        clearTimeout(opedDebounceTimer);
+        performOpedSearch();
+      });
+
+      dom.opedResultsList.addEventListener('click', (e) => {
+        const quickBtn = e.target.closest('[data-oped-quick-add]');
+        if (quickBtn) {
+          const idx = parseInt(quickBtn.dataset.opedQuickAdd, 10);
+          const list = dom.opedResultsList._results || [];
+          if (list[idx]) quickAddOpedEntry(list[idx], quickBtn);
+          return;
+        }
+        const mainBtn = e.target.closest('[data-oped-result-index]');
+        if (mainBtn) {
+          const idx = parseInt(mainBtn.dataset.opedResultIndex, 10);
+          const list = dom.opedResultsList._results || [];
+          if (list[idx]) fillOpedFormFromEntry(list[idx]);
+        }
+      });
+
+      dom.opedFieldCover.addEventListener('input', (e) => {
+        updateOpedCoverPreview(e.target.value);
+      });
+
+      dom.opedForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editingId = dom.opedFieldId.value.trim();
+        const animeTitle = dom.opedFieldAnimeTitle.value.trim();
+        const songName = dom.opedFieldSongName.value.trim();
+        if (!animeTitle || !songName) {
+          showToast('請填寫動畫名稱與歌名', 'error');
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const existing = editingId ? state.opedItems.find((x) => x.id === editingId) : null;
+        const payload = sanitizeOpedItem({
+          id: existing ? existing.id : generateOpedId(),
+          animeTitle,
+          jpTitle: dom.opedFieldJpTitle.value.trim(),
+          season: dom.opedFieldSeason.value.trim(),
+          type: dom.opedFieldType.value.trim() || 'OP',
+          songName,
+          singer: dom.opedFieldSinger.value.trim(),
+          youtubeUrl: dom.opedFieldYoutube.value.trim(),
+          cover: dom.opedFieldCover.value.trim(),
+          liked: dom.opedFieldLiked.checked,
+          createdAt: existing ? existing.createdAt : nowIso,
+          updatedAt: nowIso
+        });
+
+        if (existing) {
+          const idx = state.opedItems.findIndex((x) => x.id === existing.id);
+          state.opedItems[idx] = payload;
+          showToast(`已更新《${payload.songName}》`, 'success');
+        } else {
+          state.opedItems.unshift(payload);
+          showToast(`已新增 ${payload.type}《${payload.songName}》`, 'success');
+        }
+
+        saveItems();
+        closeModal(dom.opedModal);
+        render();
       });
 
       // Share Modal controls
@@ -4840,6 +5939,73 @@
         };
       }
 
+      function isPristineOpedSampleOnly(opedItems) {
+        if (!Array.isArray(opedItems) || opedItems.length !== INITIAL_OPED_SAMPLE_DATA.length) return false;
+        const sampleById = new Map(INITIAL_OPED_SAMPLE_DATA.map((s) => [s.id, s]));
+        return opedItems.every((it) => {
+          const s = sampleById.get(it.id);
+          return s && it.liked === s.liked && it.songName === s.songName && it.type === s.type;
+        });
+      }
+
+      function mergeOpedPayloads(localOped, localDeletedOped, remoteOped, remoteDeletedOped) {
+        const hasRemoteOped = Array.isArray(remoteOped);
+        const cleanRemoteOped = hasRemoteOped ? remoteOped.map(sanitizeOpedItem) : [];
+        const cleanRemoteDel = (remoteDeletedOped && typeof remoteDeletedOped === 'object' && !Array.isArray(remoteDeletedOped))
+          ? remoteDeletedOped
+          : {};
+
+        if (!hasRemoteOped && Object.keys(cleanRemoteDel).length === 0) {
+          return {
+            opedItems: localOped,
+            deletedOpedIds: pruneOldTombstones(localDeletedOped)
+          };
+        }
+
+        if (
+          isPristineOpedSampleOnly(localOped) &&
+          Object.keys(localDeletedOped || {}).length === 0 &&
+          (cleanRemoteOped.length > 0 || Object.keys(cleanRemoteDel).length > 0)
+        ) {
+          return {
+            opedItems: cleanRemoteOped,
+            deletedOpedIds: pruneOldTombstones(cleanRemoteDel)
+          };
+        }
+
+        const mergedDeleted = { ...localDeletedOped };
+        for (const [id, iso] of Object.entries(cleanRemoteDel)) {
+          if (!mergedDeleted[id] || Date.parse(iso) > Date.parse(mergedDeleted[id])) {
+            mergedDeleted[id] = iso;
+          }
+        }
+
+        const mergedMap = new Map();
+        const consider = (track) => {
+          const delIso = mergedDeleted[track.id];
+          const itemTs = Date.parse(track.updatedAt || track.createdAt || '') || 0;
+          if (delIso && (Date.parse(delIso) || 0) >= itemTs) return;
+
+          const existing = mergedMap.get(track.id);
+          if (!existing) {
+            mergedMap.set(track.id, track);
+          } else {
+            const existTs = Date.parse(existing.updatedAt || existing.createdAt || '') || 0;
+            if (itemTs >= existTs) {
+              mergedMap.set(track.id, track);
+            }
+          }
+        };
+
+        localOped.forEach(consider);
+        cleanRemoteOped.forEach(consider);
+
+        return {
+          opedItems: Array.from(mergedMap.values()),
+          deletedOpedIds: pruneOldTombstones(mergedDeleted)
+        };
+      }
+
       let cloudLastEtag = '';
       let cloudPendingPush = false;
       let cloudPollTimer = null;
@@ -4926,10 +6092,12 @@
               saveCloudConfig();
             } else {
               const initialPayload = {
-                version: 2,
+                version: 3,
                 updatedAt: new Date().toISOString(),
                 items: state.items,
-                deletedIds: state.deletedIds
+                deletedIds: state.deletedIds,
+                opedItems: state.opedItems,
+                deletedOpedIds: state.deletedOpedIds
               };
               gistId = await createCloudGist(token, initialPayload);
               state.cloud.gistId = gistId;
@@ -4977,6 +6145,8 @@
           const fileObj = remoteGist?.files?.[CLOUD_GIST_FILENAME];
           let remoteItems = [];
           let remoteDeleted = {};
+          let remoteOpedItems = null;
+          let remoteDeletedOped = {};
           if (fileObj) {
             let rawContent = fileObj.content || '';
             if (fileObj.truncated && fileObj.raw_url) {
@@ -4987,17 +6157,40 @@
               const parsed = JSON.parse(rawContent);
               remoteItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
               remoteDeleted = (parsed && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {};
+              if (parsed && Array.isArray(parsed.opedItems)) {
+                remoteOpedItems = parsed.opedItems;
+              }
+              remoteDeletedOped = (parsed && typeof parsed.deletedOpedIds === 'object') ? parsed.deletedOpedIds : {};
             }
           }
 
-          const beforeLocalSnapshot = JSON.stringify({ items: state.items, deletedIds: state.deletedIds });
-          const remoteSnapshot = JSON.stringify({ items: remoteItems.map(sanitizeAnimeItem), deletedIds: pruneOldTombstones(remoteDeleted) });
+          const beforeLocalSnapshot = JSON.stringify({
+            items: state.items,
+            deletedIds: state.deletedIds,
+            opedItems: state.opedItems,
+            deletedOpedIds: state.deletedOpedIds
+          });
+          const remoteSnapshot = JSON.stringify({
+            items: remoteItems.map(sanitizeAnimeItem),
+            deletedIds: pruneOldTombstones(remoteDeleted),
+            opedItems: Array.isArray(remoteOpedItems) ? remoteOpedItems.map(sanitizeOpedItem) : null,
+            deletedOpedIds: pruneOldTombstones(remoteDeletedOped)
+          });
           const merged = mergeCloudPayloads(state.items, state.deletedIds, remoteItems, remoteDeleted);
-          const mergedSnapshot = JSON.stringify(merged);
+          const mergedOped = mergeOpedPayloads(state.opedItems, state.deletedOpedIds, remoteOpedItems, remoteDeletedOped);
+          const mergedAll = {
+            items: merged.items,
+            deletedIds: merged.deletedIds,
+            opedItems: mergedOped.opedItems,
+            deletedOpedIds: mergedOped.deletedOpedIds
+          };
+          const mergedSnapshot = JSON.stringify(mergedAll);
 
           if (mergedSnapshot !== beforeLocalSnapshot) {
-            state.items = merged.items;
-            state.deletedIds = merged.deletedIds;
+            state.items = mergedAll.items;
+            state.deletedIds = mergedAll.deletedIds;
+            state.opedItems = mergedAll.opedItems;
+            state.deletedOpedIds = mergedAll.deletedOpedIds;
             saveItems(false, false);
             render();
           }
@@ -5005,10 +6198,12 @@
           // Step 3: Push merged result back if remote differs or explicit push
           if (mode === 'push' || mergedSnapshot !== remoteSnapshot) {
             const outPayload = {
-              version: 2,
+              version: 3,
               updatedAt: new Date().toISOString(),
               items: state.items,
-              deletedIds: state.deletedIds
+              deletedIds: state.deletedIds,
+              opedItems: state.opedItems,
+              deletedOpedIds: state.deletedOpedIds
             };
             const patchMeta = await githubGistApi(`/gists/${encodeURIComponent(gistId)}`, {
               method: 'PATCH',
@@ -5062,10 +6257,12 @@
         cloudPushTimer = null;
         try {
           const outPayload = {
-            version: 2,
+            version: 3,
             updatedAt: new Date().toISOString(),
             items: state.items,
-            deletedIds: state.deletedIds
+            deletedIds: state.deletedIds,
+            opedItems: state.opedItems,
+            deletedOpedIds: state.deletedOpedIds
           };
           fetch(`https://api.github.com/gists/${encodeURIComponent(state.cloud.gistId)}`, {
             method: 'PATCH',
@@ -5241,7 +6438,7 @@
         });
       });
 
-      [dom.animeModal, dom.shareModal, dom.cloudModal].forEach((modal) => {
+      [dom.animeModal, dom.shareModal, dom.cloudModal, dom.opedModal].forEach((modal) => {
         modal.addEventListener('click', (e) => {
           if (e.target === modal) closeModal(modal);
         });
@@ -5252,6 +6449,7 @@
           if (dom.animeModal.classList.contains('open')) closeModal(dom.animeModal);
           if (dom.shareModal.classList.contains('open')) closeModal(dom.shareModal);
           if (dom.cloudModal.classList.contains('open')) closeModal(dom.cloudModal);
+          if (dom.opedModal.classList.contains('open')) closeModal(dom.opedModal);
         }
       });
 
@@ -5261,6 +6459,10 @@
       loadItems();
       loadCloudConfig();
       const importedFromHash = consumeSyncHashFromUrl();
+      const urlTab = new URLSearchParams(location.search).get('tab');
+      if (['watching', 'completed', 'plan', 'overview', 'oped'].includes(urlTab)) {
+        state.activeTab = urlTab;
+      }
       updateCloudUi();
       render();
       startCloudAutoPolling();

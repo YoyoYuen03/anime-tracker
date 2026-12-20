@@ -1,0 +1,37 @@
+name: Update ACG Secrets.HK OP/ED Index
+
+on:
+  schedule:
+    # Run daily at 04:00 HKT (20:00 UTC)
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-oped:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest OP/ED index from acgsecrets.hk
+        run: python3 scripts/fetch_acgsecrets_oped.py 16 data/oped-index.json
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet data/oped-index.json data/oped-index.js; then
+            echo "No OP/ED changes detected."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/oped-index.json data/oped-index.js
+          git commit -m "chore: auto-update acgsecrets.hk OP/ED index"
+          git push
