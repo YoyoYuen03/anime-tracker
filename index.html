@@ -4,53 +4,59 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="日系極簡風格追番紀錄應用程式，支援 Yuc's Anime List 搜尋、AniList 最新集數自動同步、季度總覽、跨裝置雲端同步與 IG 分享圖生成。" />
-  <meta name="theme-color" content="#F6F4EF" />
+  <meta name="theme-color" content="#F2F0EE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="追番紀錄" />
   <title>追番紀錄｜アニメ記録帳</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C53D3D'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFDF9' font-family='serif' font-weight='700' font-size='34'%3E%E7%95%AA%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B3C1CE'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2324313E' font-family='serif' font-weight='700' font-size='34'%3E%E7%95%AA%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      /* Japanese Washi & Indigo Palette */
-      --bg-canvas: #F6F4EF;
+      /* Cool Cream & Glacier Mist Blue Palette (#B3C1CE, #CAD1DD, #E5DFDA, #F2F0EE) */
+      --glacier: #B3C1CE;
+      --glacier-hover: #9EB0C1;
+      --glacier-soft: #CAD1DD;
+      --cream-greige: #E5DFDA;
+      --cream-white: #F2F0EE;
+
+      --bg-canvas: #F2F0EE;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #EFECE5;
-      --bg-hover: #FAF9F6;
-      --border-hairline: #E5E1D8;
-      --border-strong: #D4CFC3;
+      --bg-subtle: #E5DFDA;
+      --bg-hover: #F7F5F3;
+      --border-hairline: #E5DFDA;
+      --border-strong: #CAD1DD;
 
-      --ink-primary: #1F2321;
-      --ink-secondary: #5C625E;
-      --ink-muted: #8A8F8B;
+      --ink-primary: #27323D;
+      --ink-secondary: #586470;
+      --ink-muted: #848E98;
 
-      /* Accent Colors */
-      --indigo: #2B547E;
-      --indigo-hover: #214366;
-      --indigo-soft: #EBF1F7;
+      /* Accent Colors harmonized with Glacier Mist Blue */
+      --indigo: #4B647D;
+      --indigo-hover: #3B5269;
+      --indigo-soft: #E9EEF4;
 
-      --matcha: #2E7D5B;
-      --matcha-hover: #246548;
-      --matcha-soft: #E7F4EE;
+      --matcha: #3A7A62;
+      --matcha-hover: #2E6450;
+      --matcha-soft: #E8F3EE;
 
-      --sora: #2563EB;
-      --sora-soft: #EAF1FE;
+      --sora: #3F6388;
+      --sora-soft: #E8EFF6;
 
-      --persimmon: #D96B27;
-      --persimmon-soft: #FDF0E6;
+      --persimmon: #C56D3B;
+      --persimmon-soft: #F9EFE8;
 
-      --akane: #C53D3D;
-      --akane-soft: #FCECEC;
+      --akane: #B84A52;
+      --akane-soft: #FAEEEF;
 
-      --gold: #A16207;
-      --gold-bg: #FEF9E7;
-      --gold-border: #F2D675;
+      --gold: #9A6A22;
+      --gold-bg: #F8F2E4;
+      --gold-border: #E2CCA0;
 
-      --fuji: #6D4C9A;
-      --fuji-soft: #F3EEFA;
+      --fuji: #6F5A8E;
+      --fuji-soft: #F1EDF7;
 
       /* Typography */
       --font-sans: 'Noto Sans TC', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Hiragino Sans', 'Microsoft JhengHei', sans-serif;
@@ -62,10 +68,10 @@
       --radius-lg: 14px;
       --radius-pill: 999px;
 
-      --shadow-xs: 0 1px 2px rgba(31, 35, 33, 0.04);
-      --shadow-sm: 0 2px 8px rgba(31, 35, 33, 0.05), 0 1px 2px rgba(31, 35, 33, 0.03);
-      --shadow-md: 0 8px 24px rgba(31, 35, 33, 0.08), 0 2px 6px rgba(31, 35, 33, 0.04);
-      --shadow-lg: 0 20px 48px rgba(24, 28, 26, 0.16), 0 4px 12px rgba(24, 28, 26, 0.06);
+      --shadow-xs: 0 1px 2px rgba(39, 50, 61, 0.04);
+      --shadow-sm: 0 2px 8px rgba(39, 50, 61, 0.05), 0 1px 2px rgba(39, 50, 61, 0.03);
+      --shadow-md: 0 8px 24px rgba(39, 50, 61, 0.08), 0 2px 6px rgba(39, 50, 61, 0.04);
+      --shadow-lg: 0 20px 48px rgba(39, 50, 61, 0.14), 0 4px 12px rgba(39, 50, 61, 0.05);
 
       --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -88,10 +94,11 @@
       color: var(--ink-primary);
       line-height: 1.55;
       min-height: 100vh;
-      /* Subtle warm paper grain feel via radial wash */
+      /* Cool glacier mist & creamy greige atmospheric wash */
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(235, 229, 217, 0.55) 0%, transparent 45%),
-        radial-gradient(circle at 90% 10%, rgba(226, 234, 240, 0.35) 0%, transparent 40%);
+        radial-gradient(circle at 12% 0%, rgba(229, 223, 218, 0.72) 0%, transparent 46%),
+        radial-gradient(circle at 88% 8%, rgba(179, 193, 206, 0.42) 0%, transparent 44%),
+        radial-gradient(circle at 50% 100%, rgba(202, 209, 221, 0.32) 0%, transparent 50%);
       background-attachment: fixed;
     }
 
@@ -119,7 +126,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(246, 244, 239, 0.88);
+      background: rgba(242, 240, 238, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-hairline);
@@ -152,16 +159,17 @@
     .brand-seal {
       width: 36px;
       height: 36px;
-      border-radius: 8px;
-      background: var(--akane);
-      color: #FFFDF9;
+      border-radius: 9px;
+      background: linear-gradient(145deg, var(--glacier) 0%, var(--glacier-soft) 100%);
+      color: var(--ink-primary);
+      border: 1px solid rgba(158, 176, 193, 0.65);
       display: grid;
       place-items: center;
       font-family: var(--font-serif);
       font-weight: 700;
       font-size: 16px;
       letter-spacing: 0.02em;
-      box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28), var(--shadow-xs);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), var(--shadow-xs);
       user-select: none;
     }
 
@@ -227,8 +235,8 @@
 
     .search-input:focus {
       outline: none;
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.12);
+      border-color: var(--glacier);
+      box-shadow: 0 0 0 3px rgba(179, 193, 206, 0.35);
     }
 
     .search-clear {
@@ -287,24 +295,30 @@
     }
 
     .btn-sync {
-      background: var(--matcha);
-      color: #FFFFFF;
+      background: var(--glacier-soft);
+      color: var(--ink-primary);
+      border: 1px solid var(--glacier);
+      font-weight: 600;
       box-shadow: var(--shadow-xs);
     }
 
     .btn-sync:hover:not(:disabled) {
-      background: var(--matcha-hover);
+      background: var(--glacier);
+      border-color: var(--glacier-hover);
       box-shadow: var(--shadow-sm);
     }
 
     .btn-primary {
-      background: var(--sora);
-      color: #FFFFFF;
+      background: var(--glacier);
+      color: var(--ink-primary);
+      border: 1px solid var(--glacier-hover);
+      font-weight: 600;
       box-shadow: var(--shadow-xs);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #1D4ED8;
+      background: var(--glacier-hover);
+      color: #FFFFFF;
       box-shadow: var(--shadow-sm);
     }
 
@@ -394,9 +408,9 @@
       left: 10px;
       right: 10px;
       bottom: 0;
-      height: 2px;
+      height: 2.5px;
       border-radius: 2px 2px 0 0;
-      background: var(--indigo);
+      background: var(--glacier);
       transform: scaleX(0);
       transition: transform var(--transition);
     }
@@ -406,8 +420,8 @@
     }
 
     .tab-btn.active {
-      color: var(--indigo);
-      font-weight: 600;
+      color: var(--ink-primary);
+      font-weight: 700;
     }
 
     .tab-btn.active::after {
@@ -424,14 +438,14 @@
       border-radius: var(--radius-pill);
       font-size: 0.72rem;
       font-weight: 600;
-      background: var(--bg-subtle);
+      background: var(--cream-greige);
       color: var(--ink-secondary);
       transition: background var(--transition), color var(--transition);
     }
 
     .tab-btn.active .tab-count {
-      background: var(--indigo-soft);
-      color: var(--indigo);
+      background: var(--glacier-soft);
+      color: var(--ink-primary);
     }
 
     .header-meta {
@@ -595,7 +609,7 @@
       justify-content: center;
       padding: 18px;
       text-align: center;
-      background: linear-gradient(155deg, #EAE6DD 0%, #DFD9CC 100%);
+      background: linear-gradient(155deg, var(--cream-white) 0%, var(--cream-greige) 100%);
       color: var(--ink-secondary);
       font-family: var(--font-serif);
       font-size: 0.9rem;
@@ -759,9 +773,9 @@
       font-size: 0.72rem;
       font-weight: 600;
       letter-spacing: 0.03em;
-      background: var(--indigo-soft);
+      background: rgba(202, 209, 221, 0.42);
       color: var(--indigo);
-      border: 1px solid #D3DFEC;
+      border: 1px solid var(--glacier-soft);
     }
 
     .airing-day-badge.is-today {
@@ -816,10 +830,10 @@
     }
 
     .weekday-pill.active {
-      background: var(--indigo);
-      border-color: var(--indigo);
-      color: #FFFFFF;
-      font-weight: 600;
+      background: var(--glacier);
+      border-color: var(--glacier-hover);
+      color: var(--ink-primary);
+      font-weight: 700;
     }
 
     .weekday-pill.is-today-pill {
@@ -872,7 +886,7 @@
     .progress-fill {
       height: 100%;
       border-radius: 99px;
-      background: var(--indigo);
+      background: var(--glacier);
       transition: width 280ms ease;
     }
 
@@ -928,20 +942,22 @@
       height: 30px;
       margin-top: 2px;
       border-radius: var(--radius-sm);
-      background: var(--indigo-soft);
-      color: var(--indigo);
+      background: rgba(202, 209, 221, 0.48);
+      color: var(--ink-primary);
+      border: 1px solid var(--glacier-soft);
       font-size: 0.76rem;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: background var(--transition), color var(--transition);
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
     }
 
     .btn-share-card:hover {
-      background: var(--indigo);
-      color: #FFFFFF;
+      background: var(--glacier);
+      border-color: var(--glacier-hover);
+      color: var(--ink-primary);
     }
 
     .btn-share-card svg {
@@ -953,7 +969,7 @@
     .card-footer {
       padding: 8px 10px 10px;
       border-top: 1px solid var(--border-hairline);
-      background: #FCFBF9;
+      background: var(--cream-white);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -971,17 +987,19 @@
       height: 28px;
       padding: 0 10px;
       border-radius: var(--radius-sm);
-      background: var(--indigo);
-      color: #FFFFFF;
+      background: var(--glacier);
+      color: var(--ink-primary);
+      border: 1px solid var(--glacier-hover);
       font-size: 0.78rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.03em;
-      transition: background var(--transition), transform 120ms ease;
+      transition: background var(--transition), color var(--transition), transform 120ms ease;
     }
 
     .btn-plus-one:hover:not(:disabled) {
-      background: var(--indigo-hover);
+      background: var(--glacier-hover);
+      color: #FFFFFF;
     }
 
     .btn-plus-one:active:not(:disabled) {
@@ -1065,7 +1083,7 @@
     .season-group-header {
       width: 100%;
       padding: 13px 18px;
-      background: #FAF9F5;
+      background: linear-gradient(90deg, rgba(202, 209, 221, 0.38) 0%, rgba(242, 240, 238, 0.85) 100%);
       border-bottom: 1px solid var(--border-hairline);
       display: flex;
       align-items: center;
@@ -1080,7 +1098,7 @@
     }
 
     .season-group-header:hover {
-      background: var(--bg-subtle);
+      background: rgba(202, 209, 221, 0.56);
     }
 
     .season-group-title {
@@ -1119,7 +1137,7 @@
 
     .season-group-body.gallery-group-body {
       padding: 16px;
-      background: #FCFBF8;
+      background: #F8F7F5;
       overflow-x: visible;
     }
 
@@ -1146,14 +1164,14 @@
       font-weight: 600;
       color: var(--ink-muted);
       letter-spacing: 0.06em;
-      background: #FCFBF9;
+      background: var(--cream-white);
       border-bottom: 1px solid var(--border-hairline);
       white-space: nowrap;
     }
 
     .overview-table td {
       padding: 10px 16px;
-      border-bottom: 1px solid #F0EDE6;
+      border-bottom: 1px solid var(--cream-greige);
       vertical-align: middle;
     }
 
@@ -1162,7 +1180,7 @@
     }
 
     .overview-table tbody tr:hover {
-      background: #FAF9F6;
+      background: rgba(202, 209, 221, 0.16);
     }
 
     .table-thumb {
@@ -1291,7 +1309,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: #FCFBF9;
+      background: var(--cream-white);
     }
 
     .modal-title {
@@ -1329,7 +1347,7 @@
     .modal-footer {
       padding: 14px 20px;
       border-top: 1px solid var(--border-hairline);
-      background: #FCFBF9;
+      background: var(--cream-white);
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -1338,8 +1356,8 @@
 
     /* Yuc's Anime List Search Panel inside Modal */
     .yuc-search-panel {
-      background: #F6F8FB;
-      border: 1px solid #D7E2EE;
+      background: rgba(202, 209, 221, 0.28);
+      border: 1px solid var(--glacier-soft);
       border-radius: var(--radius-md);
       padding: 14px;
       display: flex;
@@ -1366,16 +1384,16 @@
 
     .yuc-scope-btn {
       font-size: 0.74rem;
-      color: var(--indigo);
+      color: var(--ink-primary);
       padding: 3px 8px;
       border-radius: var(--radius-sm);
       background: #FFFFFF;
-      border: 1px solid #CFDCEB;
+      border: 1px solid var(--glacier-soft);
       transition: background var(--transition);
     }
 
     .yuc-scope-btn:hover {
-      background: var(--indigo-soft);
+      background: var(--glacier-soft);
     }
 
     .yuc-search-row {
@@ -1387,7 +1405,7 @@
       flex: 1;
       height: 36px;
       padding: 0 12px;
-      border: 1px solid #C9D7E6;
+      border: 1px solid var(--glacier-soft);
       border-radius: var(--radius-sm);
       background: #FFFFFF;
       font-size: 0.88rem;
@@ -1395,8 +1413,8 @@
 
     .yuc-search-row input:focus {
       outline: none;
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.12);
+      border-color: var(--glacier);
+      box-shadow: 0 0 0 3px rgba(179, 193, 206, 0.35);
     }
 
     .yuc-status {
@@ -1575,8 +1593,8 @@
     .form-field select:focus,
     .form-field textarea:focus {
       outline: none;
-      border-color: var(--indigo);
-      box-shadow: 0 0 0 3px rgba(43, 84, 126, 0.11);
+      border-color: var(--glacier);
+      box-shadow: 0 0 0 3px rgba(179, 193, 206, 0.35);
     }
 
     .form-hint {
@@ -1657,10 +1675,10 @@
     }
 
     .seg-btn.active {
-      background: var(--indigo-soft);
-      border-color: var(--indigo);
-      color: var(--indigo);
-      font-weight: 600;
+      background: var(--glacier-soft);
+      border-color: var(--glacier);
+      color: var(--ink-primary);
+      font-weight: 700;
     }
 
     .share-toggle {
@@ -1706,8 +1724,8 @@
       pointer-events: auto;
       padding: 11px 15px;
       border-radius: var(--radius-md);
-      background: #1F2421;
-      color: #FAF9F6;
+      background: #2C3947;
+      color: #F2F0EE;
       font-size: 0.84rem;
       line-height: 1.45;
       box-shadow: var(--shadow-lg);
@@ -1779,7 +1797,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-hairline);
-      background: #FAF9F5;
+      background: var(--cream-white);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1804,8 +1822,8 @@
     }
 
     .cloud-guide {
-      background: #F6F8FB;
-      border: 1px solid #D7E2EE;
+      background: rgba(202, 209, 221, 0.28);
+      border: 1px solid var(--glacier-soft);
       border-radius: var(--radius-md);
       padding: 12px 14px;
       font-size: 0.8rem;
@@ -1884,15 +1902,15 @@
     }
 
     .oped-type-op {
-      background: var(--sora-soft);
-      color: var(--sora);
-      border-color: rgba(37, 99, 235, 0.28);
+      background: rgba(179, 193, 206, 0.42);
+      color: #2B4C6F;
+      border-color: var(--glacier);
     }
 
     .oped-type-ed {
       background: var(--matcha-soft);
       color: var(--matcha);
-      border-color: rgba(46, 125, 91, 0.28);
+      border-color: rgba(58, 122, 98, 0.3);
     }
 
     .oped-type-other {
@@ -2031,9 +2049,9 @@
       height: 28px;
       padding: 0 10px;
       border-radius: var(--radius-sm);
-      border: 1px solid rgba(43, 84, 126, 0.3);
-      background: var(--indigo-soft);
-      color: var(--indigo);
+      border: 1px solid var(--glacier);
+      background: var(--glacier-soft);
+      color: var(--ink-primary);
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
@@ -2042,9 +2060,9 @@
     }
 
     .oped-quick-add-btn:hover {
-      background: var(--indigo);
-      color: #ffffff;
-      border-color: var(--indigo);
+      background: var(--glacier);
+      color: var(--ink-primary);
+      border-color: var(--glacier-hover);
     }
 
     .oped-quick-add-btn.is-added {
@@ -2118,7 +2136,7 @@
               <line x1="12" y1="5" x2="12" y2="19"></line>
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
-            <span>+ 新建</span>
+            <span>新建</span>
           </button>
 
           <button type="button" id="btnCloudSync" class="btn btn-cloud" title="設定跨裝置雲端同步（GitHub 私密 Gist）">
@@ -2518,11 +2536,10 @@
             </a>
           </div>
 
-          <div class="yuc-input-row">
+          <div class="yuc-search-row">
             <input
               type="text"
               id="opedSearchInput"
-              class="yuc-input"
               placeholder="輸入動畫名、歌名或歌手，如：藥師少女、芙莉蓮、YOASOBI、ヨルシカ…"
               autocomplete="off"
             />
