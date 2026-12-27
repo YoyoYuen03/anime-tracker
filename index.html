@@ -727,7 +727,7 @@
       border: 1px solid transparent;
     }
 
-    .rating-神作 {
+    .rating-必睇 {
       background: #FDE8EE;
       color: #C81E4A;
       border-color: #F4A5B8;
@@ -739,22 +739,28 @@
       border-color: #B9DEC9;
     }
 
-    .rating-一般 {
-      background: #F1F2F0;
-      color: #525954;
-      border-color: #D8DCD8;
+    .rating-無感 {
+      background: #ECEEF0;
+      color: #55606A;
+      border-color: #CFD5DC;
     }
 
-    .rating-SHIT {
-      background: #F5EDD6;
-      color: #8A6914;
-      border-color: #D9BF77;
+    .rating-失望 {
+      background: #F9EDE4;
+      color: #A8582A;
+      border-color: #E3BEA5;
     }
 
     .rating-另類享受 {
       background: var(--fuji-soft);
       color: var(--fuji);
       border-color: #D6C4EC;
+    }
+
+    .rating-SHIT {
+      background: #F5EDD6;
+      color: #8A6914;
+      border-color: #D9BF77;
     }
 
     /* Weekly Airing Day Badge (Watching Tab) */
@@ -2315,11 +2321,12 @@
                 <label for="fieldRating">評級標籤</label>
                 <select id="fieldRating">
                   <option value="">尚未評級</option>
-                  <option value="神作">👑 神作</option>
-                  <option value="好睇">✨ 好睇</option>
-                  <option value="一般">😐 一般</option>
                   <option value="SHIT">💩 SHIT</option>
                   <option value="另類享受">🍿 另類享受</option>
+                  <option value="失望">🫠 失望</option>
+                  <option value="無感">😐 無感</option>
+                  <option value="好睇">👍 好睇</option>
+                  <option value="必睇">❤️ 必睇</option>
                 </select>
               </div>
 
@@ -2652,14 +2659,21 @@
       const YUC_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
       const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
 
-      const RATINGS = ['神作', '好睇', '一般', 'SHIT', '另類享受'];
+      const RATINGS = ['SHIT', '另類享受', '失望', '無感', '好睇', '必睇'];
 
       const RATING_EMOJIS = {
-        '神作': '👑',
-        '好睇': '✨',
-        '一般': '😐',
         'SHIT': '💩',
-        '另類享受': '🍿'
+        '另類享受': '🍿',
+        '失望': '🫠',
+        '無感': '😐',
+        '好睇': '👍',
+        '必睇': '❤️'
+      };
+
+      const LEGACY_RATING_MAP = {
+        '神作': '必睇',
+        '一般': '無感',
+        'SHITS': 'SHIT'
       };
 
       function formatRatingLabel(rating) {
@@ -2765,7 +2779,7 @@
           watchedEpisodes: 28,
           latestEpisode: 28,
           totalEpisodes: 28,
-          rating: '神作',
+          rating: '必睇',
           note: '靜謐溫柔的奇幻公路劇，配樂與作畫皆為頂級水準，每一話都像一首散文詩。',
           anilistId: 154587,
           lastWatchedDate: '2026-11-28',
@@ -3210,7 +3224,7 @@
 
       function sanitizeAnimeItem(raw) {
         const status = ['watching', 'completed', 'plan'].includes(raw.status) ? raw.status : 'watching';
-        const rawRating = raw.rating === 'SHITS' ? 'SHIT' : raw.rating;
+        const rawRating = LEGACY_RATING_MAP[raw.rating] || raw.rating;
         const rating = RATINGS.includes(rawRating) ? rawRating : '';
         const rawDay = String(raw.airingDay || '').trim();
         const airingDay = WEEKDAYS.includes(rawDay) ? rawDay : parseBroadcastWeekday(rawDay);
@@ -3480,8 +3494,8 @@
             const caughtUp = groupItems.filter((i) => computeCatchupBadge(i).behind === 0 && (i.latestEpisode > 0 || i.watchedEpisodes > 0)).length;
             extraStat = `<span>·</span><span>已追平 ${caughtUp} 部</span>`;
           } else if (state.activeTab === 'completed') {
-            const masterpieces = groupItems.filter((i) => i.rating === '神作').length;
-            if (masterpieces > 0) extraStat = `<span>·</span><span>👑 神作 ${masterpieces} 部</span>`;
+            const mustWatch = groupItems.filter((i) => i.rating === '必睇').length;
+            if (mustWatch > 0) extraStat = `<span>·</span><span>❤️ 必睇 ${mustWatch} 部</span>`;
           }
 
           return `
@@ -4723,11 +4737,12 @@
          IG Share Image Generator (HTML5 Canvas)
       ======================================== */
       const RATING_CANVAS_STYLES = {
-        '神作': { bg: '#FDE8EE', border: '#E11D48', text: '#BE123C', darkBg: '#4C1026', darkBorder: '#FB7185', darkText: '#FFE4EC' },
+        '必睇': { bg: '#FDE8EE', border: '#E11D48', text: '#BE123C', darkBg: '#4C1026', darkBorder: '#FB7185', darkText: '#FFE4EC' },
         '好睇': { bg: '#DCFCE7', border: '#2E7D5B', text: '#166534', darkBg: '#123A2B', darkBorder: '#4ADE80', darkText: '#BBF7D0' },
-        '一般': { bg: '#ECEEEB', border: '#7B827D', text: '#3F4541', darkBg: '#2A2F2C', darkBorder: '#9CA3AF', darkText: '#E5E7EB' },
-        'SHIT': { bg: '#F5EDD6', border: '#C9A23F', text: '#8A6914', darkBg: '#3D3010', darkBorder: '#DFBA54', darkText: '#F8E8B5' },
-        '另類享受': { bg: '#F3E8FF', border: '#7C3AED', text: '#5B21B6', darkBg: '#321B4D', darkBorder: '#C084FC', darkText: '#E9D5FF' }
+        '無感': { bg: '#ECEEF0', border: '#7A8590', text: '#3F4852', darkBg: '#283038', darkBorder: '#9CA8B4', darkText: '#E5EAF0' },
+        '失望': { bg: '#F9EDE4', border: '#C56D3B', text: '#9A4D22', darkBg: '#3D2112', darkBorder: '#E29A6D', darkText: '#FCD9C2' },
+        '另類享受': { bg: '#F3E8FF', border: '#7C3AED', text: '#5B21B6', darkBg: '#321B4D', darkBorder: '#C084FC', darkText: '#E9D5FF' },
+        'SHIT': { bg: '#F5EDD6', border: '#C9A23F', text: '#8A6914', darkBg: '#3D3010', darkBorder: '#DFBA54', darkText: '#F8E8B5' }
       };
 
       const SHARE_THEMES = {
