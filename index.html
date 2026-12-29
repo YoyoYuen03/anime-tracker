@@ -727,7 +727,7 @@
       border: 1px solid transparent;
     }
 
-    .rating-必睇 {
+    .rating-スキ {
       background: #FDE8EE;
       color: #C81E4A;
       border-color: #F4A5B8;
@@ -2326,7 +2326,7 @@
                   <option value="失望">🫠 失望</option>
                   <option value="無感">😐 無感</option>
                   <option value="好睇">👍 好睇</option>
-                  <option value="必睇">❤️ 必睇</option>
+                  <option value="スキ">❤️ スキ</option>
                 </select>
               </div>
 
@@ -2659,7 +2659,7 @@
       const YUC_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
       const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
 
-      const RATINGS = ['SHIT', '另類享受', '失望', '無感', '好睇', '必睇'];
+      const RATINGS = ['SHIT', '另類享受', '失望', '無感', '好睇', 'スキ'];
 
       const RATING_EMOJIS = {
         'SHIT': '💩',
@@ -2667,11 +2667,12 @@
         '失望': '🫠',
         '無感': '😐',
         '好睇': '👍',
-        '必睇': '❤️'
+        'スキ': '❤️'
       };
 
       const LEGACY_RATING_MAP = {
-        '神作': '必睇',
+        '神作': 'スキ',
+        '必睇': 'スキ',
         '一般': '無感',
         'SHITS': 'SHIT'
       };
@@ -2779,7 +2780,7 @@
           watchedEpisodes: 28,
           latestEpisode: 28,
           totalEpisodes: 28,
-          rating: '必睇',
+          rating: 'スキ',
           note: '靜謐溫柔的奇幻公路劇，配樂與作畫皆為頂級水準，每一話都像一首散文詩。',
           anilistId: 154587,
           lastWatchedDate: '2026-11-28',
@@ -3494,8 +3495,8 @@
             const caughtUp = groupItems.filter((i) => computeCatchupBadge(i).behind === 0 && (i.latestEpisode > 0 || i.watchedEpisodes > 0)).length;
             extraStat = `<span>·</span><span>已追平 ${caughtUp} 部</span>`;
           } else if (state.activeTab === 'completed') {
-            const mustWatch = groupItems.filter((i) => i.rating === '必睇').length;
-            if (mustWatch > 0) extraStat = `<span>·</span><span>❤️ 必睇 ${mustWatch} 部</span>`;
+            const mustWatch = groupItems.filter((i) => i.rating === 'スキ').length;
+            if (mustWatch > 0) extraStat = `<span>·</span><span>❤️ スキ ${mustWatch} 部</span>`;
           }
 
           return `
@@ -4737,7 +4738,7 @@
          IG Share Image Generator (HTML5 Canvas)
       ======================================== */
       const RATING_CANVAS_STYLES = {
-        '必睇': { bg: '#FDE8EE', border: '#E11D48', text: '#BE123C', darkBg: '#4C1026', darkBorder: '#FB7185', darkText: '#FFE4EC' },
+        'スキ': { bg: '#FDE8EE', border: '#E11D48', text: '#BE123C', darkBg: '#4C1026', darkBorder: '#FB7185', darkText: '#FFE4EC' },
         '好睇': { bg: '#DCFCE7', border: '#2E7D5B', text: '#166534', darkBg: '#123A2B', darkBorder: '#4ADE80', darkText: '#BBF7D0' },
         '無感': { bg: '#ECEEF0', border: '#7A8590', text: '#3F4852', darkBg: '#283038', darkBorder: '#9CA8B4', darkText: '#E5EAF0' },
         '失望': { bg: '#F9EDE4', border: '#C56D3B', text: '#9A4D22', darkBg: '#3D2112', darkBorder: '#E29A6D', darkText: '#FCD9C2' },
