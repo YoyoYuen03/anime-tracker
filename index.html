@@ -4910,17 +4910,17 @@
       }
 
       function drawBlurredCoverBackground(ctx, img, W, H) {
-        const bleed = 96;
+        const bleed = 48;
         if ('filter' in ctx) {
           ctx.save();
-          ctx.filter = 'blur(42px) saturate(1.16)';
+          ctx.filter = 'blur(14px) saturate(1.08)';
           drawCoverImage(ctx, img, -bleed, -bleed, W + bleed * 2, H + bleed * 2, 0);
           ctx.restore();
         } else {
           // Fallback for browsers without CanvasRenderingContext2D.filter
           const tmp = document.createElement('canvas');
-          tmp.width = 36;
-          tmp.height = Math.max(36, Math.round(36 * (H / W)));
+          tmp.width = 110;
+          tmp.height = Math.max(110, Math.round(110 * (H / W)));
           const tctx = tmp.getContext('2d');
           drawCoverImage(tctx, img, 0, 0, tmp.width, tmp.height, 0);
           ctx.save();
@@ -5153,22 +5153,15 @@
           ctx.fillRect(0, 0, W, H);
 
           if (theme.blurredCoverBg && img) {
-            // Full-canvas blurred / hazy anime cover backdrop
+            // Full-canvas gently blurred anime cover backdrop
             drawBlurredCoverBackground(ctx, img, W, H);
 
-            // Soft atmospheric veil to keep the artwork hazy while ensuring crisp legibility
+            // Light gradient scrim to keep artwork recognizable while ensuring crisp legibility
             const veil = ctx.createLinearGradient(0, 0, 0, H);
-            veil.addColorStop(0, 'rgba(14, 17, 23, 0.30)');
-            veil.addColorStop(0.48, 'rgba(14, 17, 23, 0.42)');
-            veil.addColorStop(1, 'rgba(10, 13, 18, 0.68)');
+            veil.addColorStop(0, 'rgba(14, 17, 23, 0.22)');
+            veil.addColorStop(0.50, 'rgba(14, 17, 23, 0.34)');
+            veil.addColorStop(1, 'rgba(10, 13, 18, 0.62)');
             ctx.fillStyle = veil;
-            ctx.fillRect(0, 0, W, H);
-
-            // Subtle luminous mist glow in upper center
-            const mist = ctx.createRadialGradient(W * 0.5, H * 0.32, 40, W * 0.5, H * 0.32, W * 0.78);
-            mist.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
-            mist.addColorStop(1, 'rgba(255, 255, 255, 0)');
-            ctx.fillStyle = mist;
             ctx.fillRect(0, 0, W, H);
           } else if (img && theme.ambientAlpha) {
             // Subtle blurred ambient poster glow
