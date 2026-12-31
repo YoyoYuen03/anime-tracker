@@ -1687,6 +1687,12 @@
       font-weight: 700;
     }
 
+    .share-toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
     .share-toggle {
       display: flex;
       align-items: center;
@@ -2401,25 +2407,33 @@
             </div>
 
             <div>
-              <span class="option-group-label">版面風格（5 款）</span>
+              <span class="option-group-label">版面風格（6 款）</span>
               <div class="segmented" id="shareThemeGroup">
                 <button type="button" class="seg-btn active" data-theme="washi">和紙素雅</button>
                 <button type="button" class="seg-btn" data-theme="sumi">墨夜鑑賞</button>
                 <button type="button" class="seg-btn" data-theme="sakura">櫻霧柔粉</button>
                 <button type="button" class="seg-btn" data-theme="aizome">富士靛藍</button>
-                <button type="button" class="seg-btn" data-theme="poster" style="grid-column: 1 / -1;">🎬 膠片滿版海報</button>
+                <button type="button" class="seg-btn" data-theme="blur">朦朧封面</button>
+                <button type="button" class="seg-btn" data-theme="poster">🎬 膠片滿版</button>
               </div>
             </div>
 
-            <label class="share-toggle">
-              <input type="checkbox" id="shareIncludeRating" checked />
-              <span>顯示評價標籤</span>
-            </label>
+            <div class="share-toggles-group">
+              <label class="share-toggle">
+                <input type="checkbox" id="shareIncludeTitle" checked />
+                <span>顯示動畫標題</span>
+              </label>
 
-            <label class="share-toggle">
-              <input type="checkbox" id="shareIncludeNote" checked />
-              <span>顯示備註心得</span>
-            </label>
+              <label class="share-toggle">
+                <input type="checkbox" id="shareIncludeRating" checked />
+                <span>顯示評價標籤</span>
+              </label>
+
+              <label class="share-toggle">
+                <input type="checkbox" id="shareIncludeNote" checked />
+                <span>顯示備註心得</span>
+              </label>
+            </div>
 
             <div class="form-hint" id="shareStatusHint">已生成高解析度 1080px PNG 圖片，可直接下載上傳至 Instagram。</div>
 
@@ -2934,7 +2948,8 @@
         // Share modal state
         shareItemId: null,
         shareRatio: 'post', // post | story
-        shareTheme: 'washi', // washi | sumi | sakura | aizome | poster
+        shareTheme: 'washi', // washi | sumi | sakura | aizome | blur | poster
+        shareIncludeTitle: true,
         shareIncludeRating: true,
         shareIncludeNote: true
       };
@@ -2995,6 +3010,7 @@
         shareCanvas: document.getElementById('shareCanvas'),
         shareRatioGroup: document.getElementById('shareRatioGroup'),
         shareThemeGroup: document.getElementById('shareThemeGroup'),
+        shareIncludeTitle: document.getElementById('shareIncludeTitle'),
         shareIncludeRating: document.getElementById('shareIncludeRating'),
         shareIncludeNote: document.getElementById('shareIncludeNote'),
         shareStatusHint: document.getElementById('shareStatusHint'),
@@ -4803,6 +4819,21 @@
           noteBorder: 'rgba(228, 200, 140, 0.24)',
           noteText: '#DCE6F2'
         },
+        blur: {
+          dark: true,
+          blurredCoverBg: true,
+          bgStops: ['#1B2028', '#0E1116'],
+          frameStroke: 'rgba(255, 255, 255, 0.34)',
+          posterBg: '#1E232A',
+          posterBorder: 'rgba(255, 255, 255, 0.42)',
+          posterShadow: 'rgba(0, 0, 0, 0.60)',
+          titleColor: '#FFFFFF',
+          titleShadow: 'rgba(0, 0, 0, 0.48)',
+          subColor: 'rgba(240, 244, 248, 0.86)',
+          noteBg: 'rgba(12, 15, 20, 0.44)',
+          noteBorder: 'rgba(255, 255, 255, 0.24)',
+          noteText: 'rgba(250, 252, 255, 0.94)'
+        },
         poster: {
           dark: true,
           fullBleed: true
@@ -4878,6 +4909,28 @@
         ctx.restore();
       }
 
+      function drawBlurredCoverBackground(ctx, img, W, H) {
+        const bleed = 96;
+        if ('filter' in ctx) {
+          ctx.save();
+          ctx.filter = 'blur(42px) saturate(1.16)';
+          drawCoverImage(ctx, img, -bleed, -bleed, W + bleed * 2, H + bleed * 2, 0);
+          ctx.restore();
+        } else {
+          // Fallback for browsers without CanvasRenderingContext2D.filter
+          const tmp = document.createElement('canvas');
+          tmp.width = 36;
+          tmp.height = Math.max(36, Math.round(36 * (H / W)));
+          const tctx = tmp.getContext('2d');
+          drawCoverImage(tctx, img, 0, 0, tmp.width, tmp.height, 0);
+          ctx.save();
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(tmp, -bleed, -bleed, W + bleed * 2, H + bleed * 2);
+          ctx.restore();
+        }
+      }
+
       function wrapCanvasText(ctx, text, maxWidth, maxLines) {
         const chars = Array.from(String(text || ''));
         const lines = [];
@@ -4936,6 +4989,9 @@
           darkBg: '#123A2B', darkBorder: '#4ADE80', darkText: '#BBF7D0'
         };
 
+        const showTitle = Boolean(state.shareIncludeTitle);
+        const showRating = Boolean(state.shareIncludeRating);
+
         if (theme.fullBleed) {
           // ========================================
           // Full-bleed Cinematic Poster Layout
@@ -4953,12 +5009,46 @@
             ctx.fillRect(0, 0, W, H);
           }
 
-          // Smooth bottom cinematic vignette gradient
-          const vig = ctx.createLinearGradient(0, H * 0.36, 0, H);
-          vig.addColorStop(0, 'rgba(12, 14, 18, 0)');
-          vig.addColorStop(0.45, 'rgba(12, 14, 18, 0.56)');
-          vig.addColorStop(0.75, 'rgba(12, 14, 18, 0.88)');
-          vig.addColorStop(1, 'rgba(12, 14, 18, 0.96)');
+          // Calculate bottom-aligned content stack cleanly
+          ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
+          const titleLines = showTitle ? wrapCanvasText(ctx, item.title, W - 160, 2) : [];
+          const titleLineHeight = isStory ? 76 : 68;
+          const hasJp = showTitle && Boolean(item.jpTitle && item.jpTitle !== item.title);
+
+          ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
+          const noteLines = (state.shareIncludeNote && item.note)
+            ? wrapCanvasText(ctx, `「${item.note}」`, W - 210, isStory ? 4 : 2)
+            : [];
+          const noteBoxH = noteLines.length > 0 ? noteLines.length * 40 + 36 : 0;
+
+          const titleBlockH = showTitle
+            ? titleLines.length * titleLineHeight + (hasJp ? 12 + 42 : 0)
+            : 0;
+
+          let totalStackH = 0;
+          if (showRating) {
+            totalStackH += 70;
+            if (showTitle || noteBoxH > 0) totalStackH += 30;
+          }
+          if (showTitle) {
+            totalStackH += titleBlockH;
+            if (noteBoxH > 0) totalStackH += 24;
+          }
+          if (noteBoxH > 0) {
+            totalStackH += noteBoxH;
+          }
+
+          // Smooth bottom cinematic vignette gradient (lighter when no overlay text is shown)
+          const vig = ctx.createLinearGradient(0, H * (totalStackH > 0 ? 0.36 : 0.65), 0, H);
+          if (totalStackH > 0) {
+            vig.addColorStop(0, 'rgba(12, 14, 18, 0)');
+            vig.addColorStop(0.45, 'rgba(12, 14, 18, 0.56)');
+            vig.addColorStop(0.75, 'rgba(12, 14, 18, 0.88)');
+            vig.addColorStop(1, 'rgba(12, 14, 18, 0.96)');
+          } else {
+            vig.addColorStop(0, 'rgba(12, 14, 18, 0)');
+            vig.addColorStop(1, 'rgba(12, 14, 18, 0.28)');
+          }
           ctx.fillStyle = vig;
           ctx.fillRect(0, 0, W, H);
 
@@ -4969,26 +5059,6 @@
           drawRoundedRect(ctx, 42, 42, W - 84, H - 84, 24);
           ctx.stroke();
           ctx.restore();
-
-          // Calculate bottom-aligned content stack cleanly
-          ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
-          const titleLines = wrapCanvasText(ctx, item.title, W - 160, 2);
-          const titleLineHeight = isStory ? 76 : 68;
-          const hasJp = Boolean(item.jpTitle && item.jpTitle !== item.title);
-
-          ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
-          const noteLines = (state.shareIncludeNote && item.note)
-            ? wrapCanvasText(ctx, `「${item.note}」`, W - 210, isStory ? 4 : 2)
-            : [];
-          const noteBoxH = noteLines.length > 0 ? noteLines.length * 40 + 36 : 0;
-
-          const showRating = Boolean(state.shareIncludeRating);
-
-          const totalStackH =
-            (showRating ? 70 + 30 : 0) +
-            titleLines.length * titleLineHeight +
-            (hasJp ? 46 : 0) +
-            (noteBoxH > 0 ? 28 + noteBoxH : 0);
 
           let cursorY = H - (isStory ? 120 : 92) - totalStackH;
 
@@ -5016,38 +5086,42 @@
             ctx.fillText(badgeLabel, W / 2, cursorY + badgeH / 2 + 1);
             ctx.restore();
 
-            cursorY += badgeH + 30;
+            cursorY += badgeH + (showTitle || noteBoxH > 0 ? 30 : 0);
           }
 
-          // Title
-          ctx.save();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
-          ctx.shadowBlur = 16;
-          titleLines.forEach((line, idx) => {
-            ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
-          });
-          ctx.restore();
-
-          cursorY += titleLines.length * titleLineHeight + 12;
-
-          if (hasJp) {
+          // Title (optional)
+          if (showTitle) {
             ctx.save();
-            ctx.fillStyle = 'rgba(230, 234, 240, 0.78)';
-            ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `700 ${isStory ? 60 : 54}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
-            ctx.fillText(jpLines[0], W / 2, cursorY);
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 16;
+            titleLines.forEach((line, idx) => {
+              ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
+            });
             ctx.restore();
-            cursorY += 42;
+
+            cursorY += titleLines.length * titleLineHeight;
+
+            if (hasJp) {
+              cursorY += 12;
+              ctx.save();
+              ctx.fillStyle = 'rgba(230, 234, 240, 0.78)';
+              ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
+              ctx.fillText(jpLines[0], W / 2, cursorY);
+              ctx.restore();
+              cursorY += 42;
+            }
+
+            if (noteBoxH > 0) cursorY += 24;
           }
 
           if (noteLines.length > 0) {
-            cursorY += 20;
             ctx.save();
             const boxX = 92;
             const boxW = W - 184;
@@ -5069,8 +5143,8 @@
           }
         } else {
           // ========================================
-          // Framed Editorial Layouts (washi / sumi / sakura / aizome)
-          // No 4-corner metadata — pure Cover + optional Rating + Title (+ optional Note)
+          // Framed Editorial Layouts (washi / sumi / sakura / aizome / blur)
+          // Pure Cover + optional Rating + optional Title (+ optional Note)
           // ========================================
           const grad = ctx.createLinearGradient(0, 0, W, H);
           grad.addColorStop(0, theme.bgStops[0]);
@@ -5078,8 +5152,26 @@
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, W, H);
 
-          // Subtle blurred ambient poster glow
-          if (img) {
+          if (theme.blurredCoverBg && img) {
+            // Full-canvas blurred / hazy anime cover backdrop
+            drawBlurredCoverBackground(ctx, img, W, H);
+
+            // Soft atmospheric veil to keep the artwork hazy while ensuring crisp legibility
+            const veil = ctx.createLinearGradient(0, 0, 0, H);
+            veil.addColorStop(0, 'rgba(14, 17, 23, 0.30)');
+            veil.addColorStop(0.48, 'rgba(14, 17, 23, 0.42)');
+            veil.addColorStop(1, 'rgba(10, 13, 18, 0.68)');
+            ctx.fillStyle = veil;
+            ctx.fillRect(0, 0, W, H);
+
+            // Subtle luminous mist glow in upper center
+            const mist = ctx.createRadialGradient(W * 0.5, H * 0.32, 40, W * 0.5, H * 0.32, W * 0.78);
+            mist.addColorStop(0, 'rgba(255, 255, 255, 0.09)');
+            mist.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.fillStyle = mist;
+            ctx.fillRect(0, 0, W, H);
+          } else if (img && theme.ambientAlpha) {
+            // Subtle blurred ambient poster glow
             ctx.save();
             ctx.globalAlpha = theme.ambientAlpha;
             ctx.filter = 'blur(46px)';
@@ -5097,10 +5189,9 @@
           ctx.restore();
 
           // Measure text blocks first to vertically center the whole composition gracefully
-          const showRating = Boolean(state.shareIncludeRating);
-          const hasJp = Boolean(item.jpTitle && item.jpTitle !== item.title);
+          const hasJp = showTitle && Boolean(item.jpTitle && item.jpTitle !== item.title);
           ctx.font = `700 ${isStory ? 56 : 50}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
-          const titleLines = wrapCanvasText(ctx, item.title, W - 180, 2);
+          const titleLines = showTitle ? wrapCanvasText(ctx, item.title, W - 180, 2) : [];
           const titleLineHeight = isStory ? 72 : 64;
 
           ctx.font = '400 26px "Noto Sans TC", "Noto Sans JP", sans-serif';
@@ -5112,22 +5203,41 @@
           const posterW = isStory ? 700 : 570;
           const posterH = Math.round(posterW * 1.25);
 
-          const contentH =
-            posterH +
-            (showRating ? (isStory ? 66 : 48) + 68 + (isStory ? 42 : 32) : (isStory ? 68 : 52)) +
-            titleLines.length * titleLineHeight +
-            (hasJp ? 46 : 0) +
-            (noteBoxH > 0 ? (isStory ? 34 : 22) + noteBoxH : 0);
+          const hasBelowPoster = showRating || showTitle || noteBoxH > 0;
+          const gapAfterPoster = !hasBelowPoster
+            ? 0
+            : showRating
+              ? (isStory ? 62 : 46)
+              : showTitle
+                ? (isStory ? 64 : 48)
+                : (isStory ? 56 : 42);
 
-          const startY = Math.max(92, Math.round((H - contentH) / 2));
+          const titleBlockH = showTitle
+            ? titleLines.length * titleLineHeight + (hasJp ? 12 + 40 : 0)
+            : 0;
+
+          let contentH = posterH + gapAfterPoster;
+          if (showRating) {
+            contentH += 68;
+            if (showTitle || noteBoxH > 0) contentH += (isStory ? 40 : 30);
+          }
+          if (showTitle) {
+            contentH += titleBlockH;
+            if (noteBoxH > 0) contentH += (isStory ? 30 : 20);
+          }
+          if (noteBoxH > 0) {
+            contentH += noteBoxH;
+          }
+
+          const startY = Math.max(88, Math.round((H - contentH) / 2));
           const posterX = Math.round((W - posterW) / 2);
           const posterY = startY;
 
           // 1. Centered 4:5 Poster with refined drop shadow
           ctx.save();
           ctx.shadowColor = theme.posterShadow;
-          ctx.shadowBlur = 46;
-          ctx.shadowOffsetY = 22;
+          ctx.shadowBlur = theme.blurredCoverBg ? 54 : 46;
+          ctx.shadowOffsetY = theme.blurredCoverBg ? 24 : 22;
           ctx.fillStyle = theme.posterBg;
           drawRoundedRect(ctx, posterX, posterY, posterW, posterH, 24);
           ctx.fill();
@@ -5157,7 +5267,7 @@
           ctx.restore();
 
           // 2. Rating Badge (optional)
-          let cursorY = posterY + posterH + (showRating ? (isStory ? 66 : 48) : (isStory ? 68 : 52));
+          let cursorY = posterY + posterH + gapAfterPoster;
           if (showRating) {
             ctx.save();
             ctx.font = '700 36px "Noto Sans TC", "Noto Sans JP", sans-serif';
@@ -5165,6 +5275,10 @@
             const badgeH = 68;
             const badgeX = (W - badgeW) / 2;
 
+            if (theme.blurredCoverBg) {
+              ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+              ctx.shadowBlur = 18;
+            }
             ctx.fillStyle = isDark ? rStyle.darkBg : rStyle.bg;
             ctx.strokeStyle = isDark ? rStyle.darkBorder : rStyle.border;
             ctx.lineWidth = 2.5;
@@ -5172,44 +5286,57 @@
             ctx.fill();
             ctx.stroke();
 
+            ctx.shadowBlur = 0;
             ctx.fillStyle = isDark ? rStyle.darkText : rStyle.text;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillText(badgeLabel, W / 2, cursorY + badgeH / 2 + 1);
             ctx.restore();
 
-            cursorY += badgeH + (isStory ? 42 : 32);
+            cursorY += badgeH + (showTitle || noteBoxH > 0 ? (isStory ? 40 : 30) : 0);
           }
 
-          // 3. Anime Title
-          ctx.save();
-          ctx.fillStyle = theme.titleColor;
-          ctx.font = `700 ${isStory ? 56 : 50}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          titleLines.forEach((line, idx) => {
-            ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
-          });
-          ctx.restore();
-
-          cursorY += titleLines.length * titleLineHeight + 12;
-
-          // Japanese subtitle if available
-          if (hasJp) {
+          // 3. Anime Title (optional)
+          if (showTitle) {
             ctx.save();
-            ctx.fillStyle = theme.subColor;
-            ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+            ctx.fillStyle = theme.titleColor;
+            ctx.font = `700 ${isStory ? 56 : 50}px "Noto Sans TC", "Noto Sans JP", sans-serif`;
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
-            const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
-            ctx.fillText(jpLines[0], W / 2, cursorY);
+            if (theme.titleShadow) {
+              ctx.shadowColor = theme.titleShadow;
+              ctx.shadowBlur = 14;
+            }
+            titleLines.forEach((line, idx) => {
+              ctx.fillText(line, W / 2, cursorY + idx * titleLineHeight);
+            });
             ctx.restore();
-            cursorY += 40;
+
+            cursorY += titleLines.length * titleLineHeight;
+
+            // Japanese subtitle if available
+            if (hasJp) {
+              cursorY += 12;
+              ctx.save();
+              ctx.fillStyle = theme.subColor;
+              ctx.font = '500 24px "Noto Sans JP", "Noto Sans TC", sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              if (theme.titleShadow) {
+                ctx.shadowColor = theme.titleShadow;
+                ctx.shadowBlur = 10;
+              }
+              const jpLines = wrapCanvasText(ctx, item.jpTitle, W - 200, 1);
+              ctx.fillText(jpLines[0], W / 2, cursorY);
+              ctx.restore();
+              cursorY += 40;
+            }
+
+            if (noteBoxH > 0) cursorY += (isStory ? 30 : 20);
           }
 
           // 4. Optional Note Box
-          if (noteLines.length > 0 && cursorY + noteBoxH < H - 72) {
-            cursorY += isStory ? 26 : 16;
+          if (noteLines.length > 0 && cursorY + noteBoxH < H - 64) {
             ctx.save();
             const boxX = 100;
             const boxW = W - 200;
@@ -5743,6 +5870,11 @@
         if (!btn) return;
         state.shareTheme = btn.dataset.theme;
         dom.shareThemeGroup.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderShareCard();
+      });
+
+      dom.shareIncludeTitle.addEventListener('change', (e) => {
+        state.shareIncludeTitle = e.target.checked;
         renderShareCard();
       });
 
