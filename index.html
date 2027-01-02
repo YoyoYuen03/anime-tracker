@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="description" content="日系極簡風格追番紀錄應用程式，支援 Yuc's Anime List 搜尋、AniList 最新集數自動同步、季度總覽、跨裝置雲端同步與 IG 分享圖生成。" />
   <meta name="theme-color" content="#F2F0EE" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -724,7 +727,9 @@
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.04em;
-      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
     }
 
     .rating-スキ {
@@ -2491,6 +2496,16 @@
           </button>
         </div>
 
+        <div class="cloud-mobile-box" id="cloudRecoverBox" style="display:none;background:var(--bg-subtle);border-color:var(--border-hairline);">
+          <div class="cloud-mobile-title" style="color:var(--ink-primary);">🩺 復原遺失的完食評級</div>
+          <div class="cloud-mobile-desc">
+            若先前因其他裝置的舊版網頁快取同步，導致部分動畫的評級（如 スキ、失望、無感）變成空白，可點此從 GitHub 私密 Gist 歷史紀錄自動找回並復原。
+          </div>
+          <button type="button" id="btnCloudRecoverRatings" class="btn btn-ghost" style="width:100%;">
+            從雲端歷史紀錄復原遺失評級
+          </button>
+        </div>
+
         <div class="cloud-guide" id="cloudGuideBox">
           <strong>30 秒快速取得專屬同步金鑰（僅需 gist 權限）：</strong><br />
           1. 點此開啟 <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Anime+Tracker+Cloud+Sync" target="_blank" rel="noopener noreferrer">GitHub Token 建立頁面（已自動勾選 gist）</a>。<br />
@@ -2669,6 +2684,7 @@
       const OPED_INDEX_URL = './data/oped-index.json';
       const CLOUD_CONFIG_KEY = 'anime_tracker_cloud_v1';
       const CLOUD_GIST_FILENAME = 'anime-tracker-data.json';
+      const CLOUD_PAYLOAD_VERSION = 4;
       const YUC_CACHE_KEY = 'anime_tracker_yuc_cache_v2';
       const YUC_CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
       const ANILIST_ENDPOINT = 'https://graphql.anilist.co';
@@ -3029,6 +3045,8 @@
         cloudAutoSync: document.getElementById('cloudAutoSync'),
         cloudMobileBox: document.getElementById('cloudMobileBox'),
         btnCopyMobileLink: document.getElementById('btnCopyMobileLink'),
+        cloudRecoverBox: document.getElementById('cloudRecoverBox'),
+        btnCloudRecoverRatings: document.getElementById('btnCloudRecoverRatings'),
         btnCloudDisconnect: document.getElementById('btnCloudDisconnect'),
         btnCloudConnect: document.getElementById('btnCloudConnect'),
         // OP/ED Modal
@@ -3241,8 +3259,8 @@
 
       function sanitizeAnimeItem(raw) {
         const status = ['watching', 'completed', 'plan'].includes(raw.status) ? raw.status : 'watching';
-        const rawRating = LEGACY_RATING_MAP[raw.rating] || raw.rating;
-        const rating = RATINGS.includes(rawRating) ? rawRating : '';
+        const rawRatingStr = String(raw.rating || '').trim();
+        const rating = LEGACY_RATING_MAP[rawRatingStr] || rawRatingStr;
         const rawDay = String(raw.airingDay || '').trim();
         const airingDay = WEEKDAYS.includes(rawDay) ? rawDay : parseBroadcastWeekday(rawDay);
         const createdAt = raw.createdAt || new Date().toISOString();
@@ -4650,6 +4668,8 @@
         state.pendingYucCover = '';
         dom.btnSwitchAnilistCover.style.display = 'none';
 
+        dom.fieldRating.querySelectorAll('option[data-dynamic="true"]').forEach((opt) => opt.remove());
+
         if (item) {
           dom.animeModalTitle.textContent = '編輯追番紀錄';
           dom.fieldId.value = item.id;
@@ -4660,6 +4680,13 @@
           dom.fieldWatched.value = item.watchedEpisodes;
           dom.fieldLatest.value = item.latestEpisode;
           dom.fieldTotal.value = item.totalEpisodes;
+          if (item.rating && !Array.from(dom.fieldRating.options).some((o) => o.value === item.rating)) {
+            const dynOpt = document.createElement('option');
+            dynOpt.value = item.rating;
+            dynOpt.textContent = formatRatingLabel(item.rating);
+            dynOpt.dataset.dynamic = 'true';
+            dom.fieldRating.appendChild(dynOpt);
+          }
           dom.fieldRating.value = item.rating || '';
           dom.fieldAnilistId.value = item.anilistId || '';
           dom.fieldCover.value = item.cover || '';
@@ -6004,6 +6031,7 @@
         dom.btnCloudSyncNow.style.display = connected ? 'inline-flex' : 'none';
         dom.btnCloudDisconnect.style.display = state.cloud.token ? 'inline-flex' : 'none';
         dom.cloudMobileBox.style.display = connected ? 'flex' : 'none';
+        if (dom.cloudRecoverBox) dom.cloudRecoverBox.style.display = connected ? 'flex' : 'none';
         const guideBox = document.getElementById('cloudGuideBox');
         if (guideBox) guideBox.style.display = connected ? 'none' : 'block';
 
@@ -6082,8 +6110,19 @@
             mergedMap.set(item.id, item);
           } else {
             const existTs = Date.parse(existing.updatedAt || existing.createdAt || '') || 0;
-            if (itemTs >= existTs) {
+            if (itemTs > existTs) {
               mergedMap.set(item.id, item);
+            } else if (itemTs === existTs) {
+              // Equal timestamp: never let a stale client's empty rating/note wipe a non-empty value
+              mergedMap.set(item.id, {
+                ...existing,
+                ...item,
+                rating: item.rating || existing.rating || '',
+                note: item.note || existing.note || '',
+                cover: item.cover || existing.cover || '',
+                jpTitle: item.jpTitle || existing.jpTitle || '',
+                airingDay: item.airingDay || existing.airingDay || ''
+              });
             }
           }
         };
@@ -6167,6 +6206,8 @@
       let cloudLastEtag = '';
       let cloudPendingPush = false;
       let cloudPollTimer = null;
+      let cloudRemoteVersionTooNew = false;
+      let cloudOutdatedWarned = false;
 
       async function githubGistApi(path, options = {}, token = state.cloud.token, returnMeta = false) {
         const headers = {
@@ -6250,7 +6291,7 @@
               saveCloudConfig();
             } else {
               const initialPayload = {
-                version: 3,
+                version: CLOUD_PAYLOAD_VERSION,
                 updatedAt: new Date().toISOString(),
                 items: state.items,
                 deletedIds: state.deletedIds,
@@ -6305,6 +6346,7 @@
           let remoteDeleted = {};
           let remoteOpedItems = null;
           let remoteDeletedOped = {};
+          let remoteVersion = 0;
           if (fileObj) {
             let rawContent = fileObj.content || '';
             if (fileObj.truncated && fileObj.raw_url) {
@@ -6313,6 +6355,7 @@
             }
             if (rawContent.trim()) {
               const parsed = JSON.parse(rawContent);
+              remoteVersion = Number(parsed?.version || 0);
               remoteItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
               remoteDeleted = (parsed && typeof parsed.deletedIds === 'object') ? parsed.deletedIds : {};
               if (parsed && Array.isArray(parsed.opedItems)) {
@@ -6320,6 +6363,12 @@
               }
               remoteDeletedOped = (parsed && typeof parsed.deletedOpedIds === 'object') ? parsed.deletedOpedIds : {};
             }
+          }
+
+          cloudRemoteVersionTooNew = remoteVersion > CLOUD_PAYLOAD_VERSION;
+          if (cloudRemoteVersionTooNew && !cloudOutdatedWarned) {
+            cloudOutdatedWarned = true;
+            showToast('偵測到雲端資料來自較新版本，已暫停自動寫回，請重新整理網頁！', 'error');
           }
 
           const beforeLocalSnapshot = JSON.stringify({
@@ -6353,10 +6402,10 @@
             render();
           }
 
-          // Step 3: Push merged result back if remote differs or explicit push
-          if (mode === 'push' || mergedSnapshot !== remoteSnapshot) {
+          // Step 3: Push merged result back if remote differs or explicit push (skip if this tab is outdated)
+          if (!cloudRemoteVersionTooNew && (mode === 'push' || mergedSnapshot !== remoteSnapshot)) {
             const outPayload = {
-              version: 3,
+              version: CLOUD_PAYLOAD_VERSION,
               updatedAt: new Date().toISOString(),
               items: state.items,
               deletedIds: state.deletedIds,
@@ -6399,8 +6448,125 @@
         }
       }
 
+      async function recoverLostRatingsFromGist() {
+        const token = state.cloud.token;
+        const gistId = state.cloud.gistId;
+        if (!token || !gistId) {
+          showToast('請先連線至 GitHub 雲端同步', 'error');
+          return;
+        }
+
+        const btn = dom.btnCloudRecoverRatings;
+        const origLabel = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '正在同步最新清單…';
+
+        try {
+          cloudLastEtag = '';
+          await syncWithCloud({ mode: 'sync', silent: true });
+
+          const missingItems = state.items.filter((x) => !x.rating);
+          if (missingItems.length === 0) {
+            showToast('目前所有動畫都已有評級，無需復原。', 'info');
+            return;
+          }
+
+          btn.textContent = '正在讀取雲端歷史版本清單…';
+          const commits = await githubGistApi(
+            `/gists/${encodeURIComponent(gistId)}/commits?per_page=30`,
+            { method: 'GET', cache: 'no-store' },
+            token
+          );
+          if (!Array.isArray(commits) || commits.length === 0) {
+            showToast('找不到可用的雲端歷史版本紀錄。', 'info');
+            return;
+          }
+
+          const missingIds = new Set(missingItems.map((x) => String(x.id)));
+          const recoveredMap = new Map();
+          const maxCheck = Math.min(commits.length, 30);
+
+          for (let i = 0; i < maxCheck && missingIds.size > 0; i++) {
+            const sha = commits[i]?.version;
+            if (!sha) continue;
+            btn.textContent = `正在掃描歷史版本（${i + 1}/${maxCheck}）…`;
+            try {
+              const rev = await githubGistApi(
+                `/gists/${encodeURIComponent(gistId)}/${encodeURIComponent(sha)}`,
+                { method: 'GET', cache: 'no-store' },
+                token
+              );
+              const fObj = rev?.files?.[CLOUD_GIST_FILENAME];
+              if (!fObj) continue;
+              let rawText = fObj.content || '';
+              if (fObj.truncated && fObj.raw_url) {
+                const rawRes = await fetch(fObj.raw_url, { cache: 'no-store' });
+                if (rawRes.ok) rawText = await rawRes.text();
+              }
+              if (!rawText.trim()) continue;
+              const parsed = JSON.parse(rawText);
+              const revItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+              for (const entry of revItems) {
+                const id = String(entry?.id || '');
+                if (!missingIds.has(id)) continue;
+                const rawR = String(entry?.rating || '').trim();
+                const mappedR = LEGACY_RATING_MAP[rawR] || rawR;
+                if (mappedR) {
+                  recoveredMap.set(id, mappedR);
+                  missingIds.delete(id);
+                }
+              }
+            } catch (revErr) {
+              console.warn('Skip gist revision', sha, revErr);
+            }
+          }
+
+          if (recoveredMap.size === 0) {
+            showToast(`已掃描最近 ${maxCheck} 筆雲端歷史紀錄，未發現可復原的空白評級。`, 'info');
+            return;
+          }
+
+          const previewLines = [];
+          for (const [id, rating] of recoveredMap.entries()) {
+            const item = state.items.find((x) => String(x.id) === id);
+            if (item) {
+              previewLines.push(`• ${item.title} → ${formatRatingLabel(rating)}`);
+            }
+          }
+          const maxShow = 12;
+          const summary = previewLines.slice(0, maxShow).join('\n') +
+            (previewLines.length > maxShow ? `\n…等共 ${previewLines.length} 部` : '');
+
+          if (!confirm(`從雲端歷史紀錄找回 ${recoveredMap.size} 部動畫的舊評級：\n\n${summary}\n\n按「確定」立即復原並同步回雲端。`)) {
+            return;
+          }
+
+          const nowIso = new Date().toISOString();
+          state.items.forEach((item) => {
+            const restored = recoveredMap.get(String(item.id));
+            if (restored) {
+              item.rating = restored;
+              item.updatedAt = nowIso;
+            }
+          });
+
+          saveItems(true, false);
+          render();
+          btn.textContent = '正在同步復原結果至雲端…';
+          cloudLastEtag = '';
+          await syncWithCloud({ mode: 'push', silent: true });
+          showToast(`已成功復原 ${recoveredMap.size} 部動畫的評級並同步至雲端！`, 'success');
+        } catch (err) {
+          console.error('Recover ratings error:', err);
+          showToast(`復原失敗：${err.message || '請稍後再試'}`, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      }
+
       function scheduleCloudPush(delayMs = 400) {
-        if (!state.cloud.token || !state.cloud.autoSync) return;
+        if (!state.cloud.token || !state.cloud.autoSync || cloudRemoteVersionTooNew) return;
         clearTimeout(cloudPushTimer);
         cloudPushTimer = setTimeout(() => {
           cloudPushTimer = null;
@@ -6410,12 +6576,12 @@
 
       // Immediately flush any pending push with keepalive when user locks phone or closes tab
       function flushPendingCloudPushKeepalive() {
-        if (!cloudPushTimer || !state.cloud.token || !state.cloud.gistId || !state.cloud.autoSync) return;
+        if (!cloudPushTimer || !state.cloud.token || !state.cloud.gistId || !state.cloud.autoSync || cloudRemoteVersionTooNew) return;
         clearTimeout(cloudPushTimer);
         cloudPushTimer = null;
         try {
           const outPayload = {
-            version: 3,
+            version: CLOUD_PAYLOAD_VERSION,
             updatedAt: new Date().toISOString(),
             items: state.items,
             deletedIds: state.deletedIds,
@@ -6568,6 +6734,10 @@
           window.prompt('請手動複製下方專屬同步連結並傳送到手機開啟：', url);
         }
       });
+
+      if (dom.btnCloudRecoverRatings) {
+        dom.btnCloudRecoverRatings.addEventListener('click', recoverLostRatingsFromGist);
+      }
 
       // Seamless automatic sync lifecycle hooks (tab switch, window focus, PWA resume, phone lock, reconnect)
       document.addEventListener('visibilitychange', () => {
